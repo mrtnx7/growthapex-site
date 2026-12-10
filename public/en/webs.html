@@ -686,18 +686,6 @@ h1 .slip{transform-origin:0 0}
 
 <section class="sec">
   <div class="secin">
-    <h2>That easy.</h2>
-    <p class="s">No meetings, no endless briefings and nothing to pay upfront.</p>
-    <ol class="wsteps">
-      <li><span class="when">1 minute</span><b>Tell us who you are.</b><p>Your business name and your Instagram or Google listing. That's all we need.</p></li>
-      <li><span class="when">48 hours</span><b>We show you your website.</b><p>You get a link on WhatsApp to see it on your phone, with your name, your services and your photos.</p></li>
-      <li><span class="when">Whenever you like</span><b>If you like it, we launch it.</b><p>We tweak whatever you want, put it on your domain and get it on Google.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="secin">
     <h2>From "I only have Instagram" to a website that brings in bookings.</h2>
     <p class="s">Slide to see the difference.</p>
     <div class="ba" id="ba">
@@ -709,6 +697,18 @@ h1 .slip{transform-origin:0 0}
       <div class="knob" aria-hidden="true">⇆</div>
     </div>
     <p class="fict">Illustrative example with a fictional business.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="secin">
+    <h2>That easy.</h2>
+    <p class="s">No meetings, no endless briefings and nothing to pay upfront.</p>
+    <ol class="wsteps">
+      <li><span class="when">1 minute</span><b>Tell us who you are.</b><p>Your business name and your Instagram or Google listing. That's all we need.</p></li>
+      <li><span class="when">48 hours</span><b>We show you your website.</b><p>You get a link on WhatsApp to see it on your phone, with your name, your services and your photos.</p></li>
+      <li><span class="when">Whenever you like</span><b>If you like it, we launch it.</b><p>We tweak whatever you want, put it on your domain and get it on Google.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -748,7 +748,18 @@ if (f) {
   });
 }
 const ba = document.getElementById('ba'), r = document.getElementById('baRange');
-if (ba && r) r.addEventListener('input', () => ba.style.setProperty('--pos', r.value + '%'));
+if (ba && r) {
+  let touched = false, demo = 0;
+  const set = v => { ba.style.setProperty('--pos', v + '%'); r.value = v; };
+  r.addEventListener('input', () => { touched = true; cancelAnimationFrame(demo); set(+r.value); });
+  ['pointerdown', 'keydown'].forEach(ev => r.addEventListener(ev, () => { touched = true; cancelAnimationFrame(demo); }));
+  // first time the slider is in view, show how it works: all the way to "antes", then "después", then back to the middle
+  const keys = [[0, 50], [.5, 50], [1.4, 100], [2.5, 100], [3.9, 0], [5, 0], [5.9, 50]];
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const at = t => { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i]; return a + (b - a) * ease((t - t0) / (t1 - t0)); } return 50; };
+  const play = () => { const s = performance.now(); const step = now => { if (touched) return; const t = (now - s) / 1000; set(Math.round(at(t) * 10) / 10); if (t < keys[keys.length - 1][0]) demo = requestAnimationFrame(step); }; demo = requestAnimationFrame(step); };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const bio = new IntersectionObserver(es => { if (es[0].isIntersecting) { bio.disconnect(); play(); } }, { threshold: .6 }); bio.observe(ba); }
+}
 }
 </script>
 
