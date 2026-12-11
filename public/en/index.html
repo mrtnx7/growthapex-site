@@ -555,6 +555,10 @@ h1 .slip{transform-origin:0 0}
       <div class="pill"><img class="tall" alt="Master Life Planner" src="/assets/203779ab3e.webp"></div>
       <div class="pill"><img alt="Nutripilot AI" src="/assets/d5d0b2c6c5.webp"></div>
       <div class="pill"><img class="tall" alt="Vivant Real Estate" src="/assets/cb8f868071.webp"></div>
+      <div class="pill"><img class="tall" alt="S-Belt" src="/assets/079063407a.webp"></div>
+      <div class="pill"><img alt="Chrome Case" src="/assets/c5ea3cfd67.webp"></div>
+      <div class="pill"><img class="tall" alt="Global Sport Brands" src="/assets/fe2bbb1dd7.webp"></div>
+      <div class="pill"><img alt="AP3X" src="/assets/ee7c94cb91.webp"></div>
     </div>
   </div>
 </section>
@@ -1152,7 +1156,7 @@ const startStage = () => {
     draw(); if (!img.complete) img.addEventListener('load', draw);
     return tex;
   };
-  const pillW = phone ? 2.3 : 1.95;
+  const pillW = phone ? 2.05 : 1.85;
   const pills = domPills.map(el => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(pillW, pillW * 198 / 528), new THREE.MeshBasicMaterial({map:pillTex(el.querySelector('img')), transparent:true, alphaTest:.02, toneMapped:false}));
     m.renderOrder = 1; orbitG.add(m); return m;
@@ -1230,7 +1234,7 @@ const startStage = () => {
     rings.forEach((l, i) => { const f = (t * .08 + i / rings.length) % 1; l.scale.setScalar(.8 + f * 5.2); l.material.opacity = Math.sin(Math.PI * f) * Math.pow(1 - f, 1.6) * .9 * around; });
 
     /* pills orbit as you scroll; the back ones pass behind the particles */
-    const R0 = phone ? 3.6 : 5, theta = qs * Math.PI * 2.2, pa = sstep(.3, .52, qs) * around;
+    const R0 = phone ? 4.1 : 5.7, theta = qs * Math.PI * 2.2, pa = sstep(.3, .52, qs) * around;
     pills.forEach((pm, i) => {
       const a = theta + i / pills.length * Math.PI * 2, d = (Math.cos(a) + 1) / 2;
       pm.position.set(Math.sin(a) * R0, -1.5 + Math.sin(a * 2 + 1) * .12, Math.cos(a) * R0 * .85);
