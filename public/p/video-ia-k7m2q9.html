@@ -183,9 +183,9 @@ footer a:hover{color:var(--ink)}
     <div class="commit" id="commit" hidden>
       <span>Compromiso:</span>
       <button type="button" data-m="1" aria-pressed="true">Sin permanencia</button>
-      <button type="button" data-m="3" aria-pressed="false">3 meses <em>−5 %</em></button>
-      <button type="button" data-m="6" aria-pressed="false">6 meses <em>−10 %</em></button>
-      <button type="button" data-m="12" aria-pressed="false">12 meses <em>−15 %</em></button>
+      <button type="button" data-m="3" aria-pressed="false">3 meses <em>−3 %</em></button>
+      <button type="button" data-m="6" aria-pressed="false">6 meses <em>−5 %</em></button>
+      <button type="button" data-m="12" aria-pressed="false">12 meses <em>−8 %</em></button>
     </div>
     <div class="ptiles" id="ptiles"></div>
     <p class="pnote" id="pnote"></p>
@@ -211,7 +211,7 @@ footer a:hover{color:var(--ink)}
           <tr><td>Ideas y publicación en redes</td><td class="n">No</td><td class="hl n">No</td><td class="y">Sí</td></tr>
           <tr><td>Válido para reels, anuncios y web</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="y">Sí</td></tr>
           <tr><td>Formación para usarlo</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="n">No hace falta</td></tr>
-          <tr><td>Pago inicial</td><td>908 €</td><td class="hl">1.150 €</td><td>1.513 €</td></tr>
+          <tr><td>Pago inicial</td><td>899 €</td><td class="hl">1.149 €</td><td>1.499 €</td></tr>
           <tr><td>Cuota mensual</td><td>0 € (solo tus herramientas)</td><td class="hl">0 € (solo tus herramientas)</td><td>0 €</td></tr>
           <tr><td>Por vídeo</td><td>Lo creas tú</td><td class="hl">Lo creas tú</td><td>96 € / 192 €<br><span style="color:var(--muted);font-size:13px">packs desde 74,83 €</span></td></tr>
         </tbody>
@@ -238,13 +238,13 @@ const EMBLEMS = {
 const CHECK = '<svg viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm45.66 85.66-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32Z"/></svg>';
 const ALL = "Úsalos donde quieras: reels, TikTok, Shorts, anuncios o tu web";
 const PLANS = [
-  {name:"Tu Doble Digital", short:"Doble Digital", who:"Manejado por ti", price:"908 €", unit:"pago único", metal:"bronze", emblem:"double", free:true, foot:"Sin permanencia",
+  {name:"Tu Doble Digital", short:"Doble Digital", who:"Manejado por ti", price:"899 €", unit:"pago único", metal:"bronze", emblem:"double", free:true, foot:"Sin permanencia",
    desc:"Un avatar que habla y se mueve con tu imagen y tu voz, para explicar servicios, responder dudas o presentar novedades sin volver a grabarte.",
    feats:["Tu avatar y tu voz clonada","Vídeo de prueba para validar el realismo contigo","Formación para crear y editar tus propios vídeos",ALL]},
-  {name:"Tu Estudio de Vídeo", short:"Estudio de Vídeo", who:"Manejado por ti, con el sistema", price:"1.150 €", unit:"pago único", metal:"silver", emblem:"studio", pop:true, free:true, foot:"Sin permanencia",
+  {name:"Tu Estudio de Vídeo", short:"Estudio de Vídeo", who:"Manejado por ti, con el sistema", price:"1.149 €", unit:"pago único", metal:"silver", emblem:"studio", pop:true, free:true, foot:"Sin permanencia",
    desc:"Escribes la idea y el sistema prepara el guion, genera el vídeo con tu avatar y lo edita. En un par de horas lo tienes listo para publicar.",
    feats:["Todo lo del Doble Digital","Guion, vídeo y edición automáticos, con subtítulos y tu estilo visual","Vídeo de prueba y sesión para revisar, exportar y publicar",ALL]},
-  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"1.513 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimos. Packs desde 74,83 € por vídeo",
+  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"1.499 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimos. Packs desde 74,83 € por vídeo",
    desc:"Acordamos contigo los temas y el estilo, y nos encargamos de las ideas, el guion, la voz, la edición y la publicación.",
    feats:["Cada vídeo listo en 48 h o menos desde que acordamos la idea","Publicados en Instagram, Facebook, TikTok y YouTube Shorts","Versiones listas para tus anuncios en Meta y otras redes","Sin herramientas que pagar ni aprender"]}
 ];
@@ -283,7 +283,7 @@ window.__PLANS = PLANS; window.__EMBLEMS = EMBLEMS;
 // ---- video packs (prices include IVA) ----
 const UNIT = 96;
 const PACKS = [{n:5,p:440},{n:10,p:845},{n:15,p:1225},{n:20,p:1575},{n:30,p:2245}];
-const COMMIT = {1:0, 3:.05, 6:.10, 12:.15};
+const COMMIT = {1:0, 3:.03, 6:.05, 12:.08};
 let mode = "once", months = 1;
 const eur = v => { const [i,d]=(Math.round(v*100)/100).toFixed(2).split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g,".") + (d!=="00"?","+d:"") + " €"; };
 function drawPacks(){
