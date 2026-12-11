@@ -1,0 +1,48 @@
+# GrowthApex
+
+> AI agency in Spain run by Martin Jaramillo. We win back the money businesses lose to missed calls, unanswered WhatsApps and forgotten quotes, with AI assistants and follow-up systems that work 24/7. We also build websites (shown before you pay) and custom software. No published prices; starting costs 0 € and the exact price is given on a call.
+
+Every page is also available as Markdown: send `Accept: text/markdown`, or use the links below.
+Book a call: https://calendly.com/martin-growthapex/30min · WhatsApp: +34 697 313 966 · Email: martin@growthapex.ai
+MCP server (read-only: services, FAQ, contact): https://growthapex.ai/mcp
+
+## Pages (Spanish)
+- [GrowthApex · Servicios a medida](https://growthapex.ai/md/a-medida.md): Servicios a medida con IA: infraestructuras, productos digitales y software personalizado. Si se puede hacer con IA, podemos hacerlo.
+- [GrowthApex · Más clientes para despachos y gestorías](https://growthapex.ai/md/abogados.md): Recuperamos las llamadas que no podéis atender, los presupuestos de honorarios sin respuesta y las primeras consultas que no se convierten.
+- [GrowthApex · Aviso legal](https://growthapex.ai/md/aviso-legal.md): Aviso legal de GrowthApex (Global Sport Brands, S.L.).
+- [GrowthApex · Recupera pacientes para tu clínica dental](https://growthapex.ai/md/clinicas-dentales.md): Recuperamos a los pacientes que pidieron presupuesto y no confirmaron, a los que llamaron fuera de hora y a los que no volvieron a revisión.
+- [GrowthApex · Recupera pacientes para tu clínica estética](https://growthapex.ai/md/clinicas-esteticas.md): Recuperamos a los pacientes que pidieron presupuesto y no volvieron, a los que escribieron por Instagram sin respuesta y a los que no repitieron tratamiento.
+- [GrowthApex · Recupera pacientes para tu centro de fisioterapia](https://growthapex.ai/md/clinicas-fisioterapia.md): Recuperamos a los pacientes que llamaron sin respuesta, a los que preguntaron por el bono y no volvieron y a los que dejaron el tratamiento a medias.
+- [GrowthApex · Política de cookies](https://growthapex.ai/md/cookies.md): Política de cookies de GrowthApex.
+- [GrowthApex · Nuestra filosofía](https://growthapex.ai/md/filosofia.md): Cómo trabajamos en GrowthApex: pocos clientes al mes, solo donde podemos dar resultados, socios y no proveedores.
+- [GrowthApex · Más trabajos para fontaneros y electricistas](https://growthapex.ai/md/fontaneros-electricistas.md): Recuperamos las llamadas que no coges mientras trabajas, los presupuestos sin respuesta y las urgencias fuera de hora.
+- [GrowthApex · Recupera los clientes que se te escapan](https://growthapex.ai/md/index.md): Recuperamos el dinero que se te escapa en llamadas sin contestar, WhatsApps sin responder y presupuestos olvidados. Con IA, en tu nombre. El primer mes es gratis.
+- [GrowthApex · Más operaciones para tu inmobiliaria](https://growthapex.ai/md/inmobiliarias.md): Contestamos en minutos a los contactos de los portales, hacemos el seguimiento de cada visita y captamos a los propietarios que llaman cuando no puedes atender.
+- [GrowthApex · Política de privacidad](https://growthapex.ai/md/privacidad.md): Política de privacidad de GrowthApex.
+- [GrowthApex · Recuperación de clientes para clínicas y negocios](https://growthapex.ai/md/recupera-clientes.md): Recuperamos a los clientes que llaman y nadie contesta, a los que piden presupuesto y no vuelven y a los que se quedan por el camino. El primer mes es gratis y el montaje lo pagas cuando ya te lo ha devuelto.
+- [GrowthApex · Cierra más presupuestos de reformas](https://growthapex.ai/md/reformas.md): Hacemos el seguimiento de cada presupuesto de reforma, atendemos las llamadas que no coges en obra y convertimos más visitas en obras firmadas.
+- [GrowthApex · Recupera clientes para tu taller](https://growthapex.ai/md/talleres.md): Recuperamos los presupuestos de reparación sin aceptar, las llamadas que no coges y las revisiones que nadie recuerda.
+- [GrowthApex · Recupera clientes para tu clínica veterinaria](https://growthapex.ai/md/veterinarias.md): Recuperamos a los clientes que llamaron con una urgencia sin respuesta, a los que pidieron presupuesto de una operación y no volvieron y a los que olvidaron la vacuna.
+- [GrowthApex · Te enseñamos tu web](https://growthapex.ai/md/webs.md): Te enseñamos tu web antes de que pagues nada. En 48 horas, por WhatsApp. Gratis de ver, pagas solo si te gusta.
+
+## Pages (English)
+- [GrowthApex · Custom work](https://growthapex.ai/md/en/a-medida.md): Custom AI work: infrastructure, digital products and custom software. If it can be done with AI, we can do it.
+- [GrowthApex · More clients for law firms and advisors](https://growthapex.ai/md/en/abogados.md): We win back the calls you can't take, fee quotes with no reply and first consultations that never convert.
+- [GrowthApex · Legal notice](https://growthapex.ai/md/en/aviso-legal.md): GrowthApex legal notice (Global Sport Brands, S.L.).
+- [GrowthApex · Win back patients for your dental clinic](https://growthapex.ai/md/en/clinicas-dentales.md): We win back the patients who asked for a quote and never confirmed, called after hours or never came back for a check-up.
+- [GrowthApex · Win back patients for your aesthetic clinic](https://growthapex.ai/md/en/clinicas-esteticas.md): We win back the patients who asked for a quote and never returned, messaged on Instagram with no reply, or never came back for another session.
+- [GrowthApex · Win back patients for your physiotherapy clinic](https://growthapex.ai/md/en/clinicas-fisioterapia.md): We win back the patients who called with no answer, asked about a session pack and never returned, or left treatment halfway.
+- [GrowthApex · Cookie policy](https://growthapex.ai/md/en/cookies.md): GrowthApex cookie policy.
+- [GrowthApex · Our philosophy](https://growthapex.ai/md/en/filosofia.md): How we work at GrowthApex: few clients a month, only where we can deliver results, partners not suppliers.
+- [GrowthApex · More jobs for plumbers and electricians](https://growthapex.ai/md/en/fontaneros-electricistas.md): We win back the calls you miss while working, the quotes with no reply and the after-hours emergencies.
+- [GrowthApex · Win back the clients slipping away](https://growthapex.ai/md/en/index.md): We win back the money you lose to unanswered calls, unreplied WhatsApps and forgotten quotes. With AI, in your name. The first month is free.
+- [GrowthApex · More deals for your estate agency](https://growthapex.ai/md/en/inmobiliarias.md): We answer portal leads within minutes, follow up every viewing and catch the owners who call when you can't pick up.
+- [GrowthApex · Privacy policy](https://growthapex.ai/md/en/privacidad.md): GrowthApex privacy policy.
+- [GrowthApex · Client recovery for clinics and businesses](https://growthapex.ai/md/en/recupera-clientes.md): We win back the clients who call and get no answer, who ask for a quote and never return, and everyone else who slips away. The first month is free and you pay for setup once it has earned it back.
+- [GrowthApex · Close more renovation quotes](https://growthapex.ai/md/en/reformas.md): We follow up every renovation quote, answer the calls you miss on site and turn more visits into signed jobs.
+- [GrowthApex · Win back customers for your garage](https://growthapex.ai/md/en/talleres.md): We win back unaccepted repair quotes, missed calls and services nobody remembers.
+- [GrowthApex · Win back clients for your veterinary clinic](https://growthapex.ai/md/en/veterinarias.md): We win back the clients who called with an emergency and got no answer, asked for a surgery quote and never returned, or forgot the vaccine.
+- [GrowthApex · See your website first](https://growthapex.ai/md/en/webs.md): See your website before you pay a thing. Within 48 hours, on WhatsApp. Free to look at, you only pay if you like it.
+
+## Optional
+- [Knowledge base (Spanish)](https://growthapex.ai/md/knowledge.md): services, sectors, pricing model, FAQ and contact in one file

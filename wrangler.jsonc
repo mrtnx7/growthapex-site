@@ -1,9 +1,14 @@
 {
-  // GrowthApex website: static files served by the "growthapex" Worker.
+  // GrowthApex website: static files in ./public, with a small Worker in front for AI agents
+  // (Markdown versions of pages, /.well-known discovery files and a read-only MCP server at /mcp).
   "name": "growthapex",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // images and the quote pages skip the Worker entirely
+    "run_worker_first": ["/*", "!/assets/*", "!/p/*"]
   }
 }

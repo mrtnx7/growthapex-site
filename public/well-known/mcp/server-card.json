@@ -1,0 +1,68 @@
+{
+ "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+ "version": "1.0",
+ "protocolVersion": "2025-06-18",
+ "serverInfo": {
+  "name": "growthapex",
+  "title": "GrowthApex",
+  "version": "1.0.0"
+ },
+ "description": "Read-only MCP server with GrowthApex services, FAQ and contact details.",
+ "documentationUrl": "https://growthapex.ai/llms.txt",
+ "transport": {
+  "type": "streamable-http",
+  "endpoint": "https://growthapex.ai/mcp"
+ },
+ "capabilities": {
+  "tools": {
+   "listChanged": false
+  }
+ },
+ "authentication": {
+  "required": false
+ },
+ "tools": [
+  {
+   "name": "get_services",
+   "title": "GrowthApex services",
+   "description": "What GrowthApex does, its services, which businesses it serves, how it charges and how long setup takes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_faq",
+   "title": "Frequently asked questions",
+   "description": "Answers to the questions businesses usually ask GrowthApex (AI disclosure, price, timing, lock-in).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_contact",
+   "title": "Contact and booking",
+   "description": "How to book a 20-minute call with GrowthApex, plus WhatsApp and email.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

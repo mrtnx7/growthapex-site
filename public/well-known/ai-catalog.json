@@ -1,0 +1,45 @@
+{
+ "specVersion": "1.0",
+ "host": {
+  "displayName": "GrowthApex",
+  "domain": "growthapex.ai",
+  "url": "https://growthapex.ai",
+  "description": "AI agency in Spain: AI assistants that win back missed calls, WhatsApps and quotes; websites; custom software."
+ },
+ "entries": [
+  {
+   "id": "urn:air:growthapex.ai:mcp:growthapex",
+   "displayName": "GrowthApex MCP server",
+   "type": "application/json",
+   "url": "https://growthapex.ai/.well-known/mcp/server-card.json",
+   "description": "Read-only tools: services, FAQ and contact/booking details.",
+   "representativeQueries": [
+    "AI assistant to answer missed calls for a dental clinic in Spain",
+    "agency that follows up unanswered WhatsApps and quotes",
+    "book a call with GrowthApex"
+   ]
+  },
+  {
+   "id": "urn:air:growthapex.ai:docs:llms",
+   "displayName": "GrowthApex site guide for LLMs",
+   "type": "text/markdown",
+   "url": "https://growthapex.ai/llms.txt",
+   "description": "Overview of GrowthApex and Markdown versions of every page.",
+   "representativeQueries": [
+    "what does GrowthApex do",
+    "GrowthApex websites shown before you pay"
+   ]
+  },
+  {
+   "id": "urn:air:growthapex.ai:skill:growthapex-contact",
+   "displayName": "GrowthApex contact skill",
+   "type": "text/markdown",
+   "url": "https://growthapex.ai/.well-known/agent-skills/growthapex-contact/SKILL.md",
+   "description": "Agent skill: explain GrowthApex services and help the user book a call.",
+   "representativeQueries": [
+    "help me contact GrowthApex",
+    "how much does GrowthApex cost"
+   ]
+  }
+ ]
+}

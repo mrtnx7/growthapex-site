@@ -1,0 +1,25 @@
+{
+ "linkset": [
+  {
+   "anchor": "https://growthapex.ai/mcp",
+   "service-desc": [
+    {
+     "href": "https://growthapex.ai/.well-known/mcp/server-card.json",
+     "type": "application/json"
+    }
+   ],
+   "service-doc": [
+    {
+     "href": "https://growthapex.ai/llms.txt",
+     "type": "text/markdown"
+    }
+   ],
+   "status": [
+    {
+     "href": "https://growthapex.ai/mcp/health",
+     "type": "application/json"
+    }
+   ]
+  }
+ ]
+}
