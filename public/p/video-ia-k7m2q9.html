@@ -80,6 +80,24 @@ h1{font-size:clamp(36px,5.2vw,56px);line-height:1.04;letter-spacing:-.035em;font
 .fit h3{margin:6px 0 8px;font-size:18px;letter-spacing:-.01em}
 .fit p{margin:0;color:var(--muted);font-size:15px}
 .fit div.on{border:2px solid var(--teal)}
+.psub{text-align:center;color:var(--muted);max-width:56ch;margin:-10px auto 22px;font-size:15px}
+.ptoggle{display:flex;width:max-content;margin:0 auto;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}
+.ptoggle button{appearance:none;border:0;background:transparent;font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);padding:9px 20px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.ptoggle button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.commit{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
+.commit[hidden]{display:none}
+.commit button{appearance:none;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+.commit button em{font-style:normal;color:var(--teal);font-weight:600}
+.commit button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft)}
+.ptiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
+.ptile{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;text-align:center}
+.ptile .n{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ptile .tot{font-size:28px;font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.1}
+.ptile .tot small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.ptile .u{font-size:13.5px;color:var(--ink);margin-top:6px}
+.ptile .save{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:3px 9px;border-radius:999px}
+.ptile .was{font-size:12.5px;color:#9aa5a9;text-decoration:line-through;margin-top:2px}
+.pnote{text-align:center;color:var(--muted);font-size:13.5px;margin:16px 0 0}
 .foot{margin:11px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
 .doubts{text-align:center;margin-top:34px;color:var(--muted);font-size:15px}
 .doubts a{color:var(--ink);font-weight:600;border-bottom:1.5px solid var(--teal)}
@@ -114,6 +132,8 @@ footer a:hover{color:var(--ink)}
 
 @media (max-width:900px){
   .fit{grid-template-columns:1fr}
+  .ptiles{grid-template-columns:repeat(2,1fr)}
+  .ptile:last-child{grid-column:1/-1}
   .grid{grid-template-columns:1fr;max-width:440px;margin-inline:auto;gap:22px}
   .card,.grid.in .card.l,.grid.in .card.r,.grid.in .card.pop{transform:none}
   .card.side{margin-top:0}
@@ -153,7 +173,25 @@ footer a:hover{color:var(--ink)}
   </section>
 
 
-  <details class="det" style="margin-top:40px">
+  <section class="block packs" id="packs" style="padding-top:64px">
+    <h2>Packs de vídeos</h2>
+    <p class="psub">Para el Equipo de Contenido. Cuantos más vídeos, menos pagas por cada uno. Un vídeo de 40 a 80 s cuenta como 2.</p>
+    <div class="ptoggle" role="tablist" aria-label="Forma de pago">
+      <button type="button" role="tab" aria-selected="true" data-mode="once">Pack único</button>
+      <button type="button" role="tab" aria-selected="false" data-mode="month">Cada mes</button>
+    </div>
+    <div class="commit" id="commit" hidden>
+      <span>Compromiso:</span>
+      <button type="button" data-m="1" aria-pressed="true">Sin permanencia</button>
+      <button type="button" data-m="3" aria-pressed="false">3 meses <em>−5 %</em></button>
+      <button type="button" data-m="6" aria-pressed="false">6 meses <em>−10 %</em></button>
+      <button type="button" data-m="12" aria-pressed="false">12 meses <em>−15 %</em></button>
+    </div>
+    <div class="ptiles" id="ptiles"></div>
+    <p class="pnote" id="pnote"></p>
+  </section>
+
+  <details class="det" style="margin-top:48px">
     <summary><span>Detalles<small>Qué incluye cada vídeo y qué se presupuesta aparte</small></span><span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div class="body">
       <div><h3>Cada vídeo del Equipo de Contenido</h3><p>Tu avatar hablando a cámara en estudio o escenario, con cambios de plano y movimientos sencillos, subtítulos y una ronda de ajustes.</p></div>
@@ -162,7 +200,7 @@ footer a:hover{color:var(--ink)}
   </details>
 
   <section class="block">
-    <h2>Comparativa</h2><p style="text-align:center;color:var(--muted);margin:-12px 0 20px;font-size:14px">Todos los precios sin IVA (21 %)</p>
+    <h2>Comparativa</h2><p style="text-align:center;color:var(--muted);margin:-12px 0 20px;font-size:14px">Todos los precios incluyen IVA (21 %)</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th></th><th>Doble Digital</th><th class="hl">Estudio de Vídeo</th><th>Equipo de Contenido</th></tr></thead>
@@ -173,16 +211,16 @@ footer a:hover{color:var(--ink)}
           <tr><td>Ideas y publicación en redes</td><td class="n">No</td><td class="hl n">No</td><td class="y">Sí</td></tr>
           <tr><td>Válido para reels, anuncios y web</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="y">Sí</td></tr>
           <tr><td>Formación para usarlo</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="n">No hace falta</td></tr>
-          <tr><td>Pago inicial</td><td>750 €</td><td class="hl">950 €</td><td>1.250 €</td></tr>
+          <tr><td>Pago inicial</td><td>908 €</td><td class="hl">1.150 €</td><td>1.513 €</td></tr>
           <tr><td>Cuota mensual</td><td>0 € (solo tus herramientas)</td><td class="hl">0 € (solo tus herramientas)</td><td>0 €</td></tr>
-          <tr><td>Por vídeo</td><td>Lo creas tú</td><td class="hl">Lo creas tú</td><td>79 € / 158 €</td></tr>
+          <tr><td>Por vídeo</td><td>Lo creas tú</td><td class="hl">Lo creas tú</td><td>96 € / 192 €<br><span style="color:var(--muted);font-size:13px">packs desde 74,83 €</span></td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <footer>
-    <span>Precios sin IVA (21 %) · Martin Jaramillo · <a href="mailto:martin@growthapex.ai">martin@growthapex.ai</a> · <a href="https://wa.me/34697313966">+34 697 313 966</a></span>
+    <span>Precios con IVA (21 %) incluido · Martin Jaramillo · <a href="mailto:martin@growthapex.ai">martin@growthapex.ai</a> · <a href="https://wa.me/34697313966">+34 697 313 966</a></span>
     <span><a href="video-ia-k7m2q9.pdf" download>Descargar PDF</a> · <a href="/">growthapex.ai</a></span>
   </footer>
 </div>
@@ -200,13 +238,13 @@ const EMBLEMS = {
 const CHECK = '<svg viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm45.66 85.66-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32Z"/></svg>';
 const ALL = "Úsalos donde quieras: reels, TikTok, Shorts, anuncios o tu web";
 const PLANS = [
-  {name:"Tu Doble Digital", short:"Doble Digital", who:"Manejado por ti", price:"750 €", unit:"pago único", metal:"bronze", emblem:"double", free:true, foot:"Sin permanencia",
+  {name:"Tu Doble Digital", short:"Doble Digital", who:"Manejado por ti", price:"908 €", unit:"pago único", metal:"bronze", emblem:"double", free:true, foot:"Sin permanencia",
    desc:"Un avatar que habla y se mueve con tu imagen y tu voz, para explicar servicios, responder dudas o presentar novedades sin volver a grabarte.",
    feats:["Tu avatar y tu voz clonada","Vídeo de prueba para validar el realismo contigo","Formación para crear y editar tus propios vídeos",ALL]},
-  {name:"Tu Estudio de Vídeo", short:"Estudio de Vídeo", who:"Manejado por ti, con el sistema", price:"950 €", unit:"pago único", metal:"silver", emblem:"studio", pop:true, free:true, foot:"Sin permanencia",
+  {name:"Tu Estudio de Vídeo", short:"Estudio de Vídeo", who:"Manejado por ti, con el sistema", price:"1.150 €", unit:"pago único", metal:"silver", emblem:"studio", pop:true, free:true, foot:"Sin permanencia",
    desc:"Escribes la idea y el sistema prepara el guion, genera el vídeo con tu avatar y lo edita. En un par de horas lo tienes listo para publicar.",
    feats:["Todo lo del Doble Digital","Guion, vídeo y edición automáticos, con subtítulos y tu estilo visual","Vídeo de prueba y sesión para revisar, exportar y publicar",ALL]},
-  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"1.250 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimo mensual: pagas solo los vídeos que pides",
+  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"1.513 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimos. Packs desde 74,83 € por vídeo",
    desc:"Acordamos contigo los temas y el estilo, y nos encargamos de las ideas, el guion, la voz, la edición y la publicación.",
    feats:["Cada vídeo listo en 48 h o menos desde que acordamos la idea","Publicados en Instagram, Facebook, TikTok y YouTube Shorts","Versiones listas para tus anuncios en Meta y otras redes","Sin herramientas que pagar ni aprender"]}
 ];
@@ -222,10 +260,10 @@ PLANS.forEach((p,i)=>{
     <div class="coinbox"><div class="glow" style="background:radial-gradient(closest-side,${GLOW[p.metal]}55,${GLOW[p.metal]}1a 55%,transparent)"></div><div class="mount"></div></div>
     <div class="head"><div class="who">${p.who}</div><div class="name">${p.name}</div></div>
     <div class="box">
-      <div class="price"><b>${p.price}</b><span>${p.unit} <i class="iva">(no incl. IVA)</i></span></div>
+      <div class="price"><b>${p.price}</b><span>${p.unit} <i class="iva">(IVA incl.)</i></span></div>
       <p class="desc">${p.desc}</p>
       <ul class="feats">${p.feats.map(f=>`<li><span style="color:var(--teal)">${CHECK}</span><span>${f}</span></li>`).join("")}</ul>
-      ${p.per?`<div class="per"><div class="perl">Por vídeo <i class="iva">(no incl. IVA)</i></div><div class="chips"><div class="chip"><b>79 €</b><span>hasta 40 s</span></div><div class="chip"><b>158 €</b><span>de 40 a 80 s</span></div></div></div>`:""}
+      ${p.per?`<div class="per"><div class="perl">Por vídeo <i class="iva">(IVA incl.)</i></div><div class="chips"><div class="chip"><b>96 €</b><span>hasta 40 s</span></div><div class="chip"><b>192 €</b><span>de 40 a 80 s</span></div></div></div>`:""}
       ${p.free?`<div class="per"><div class="perl">Cuota mensual</div><div class="freebox"><div><b>0 €<small>/mes</small></b><span>para siempre</span></div><p>No te cobramos nada al mes. Solo pagas tus herramientas de IA.</p></div></div>`:""}
     </div>
     <button class="cta" type="button" style="box-shadow:0 14px 30px -14px ${GLOW[p.metal]}"><span>Elegir este plan</span></button>
@@ -241,6 +279,41 @@ PLANS.forEach((p,i)=>{
 });
 new IntersectionObserver((es,o)=>es.forEach(e=>{ if(e.isIntersecting){ grid.classList.add("in"); o.disconnect(); } }),{threshold:.15}).observe(grid);
 window.__PLANS = PLANS; window.__EMBLEMS = EMBLEMS;
+
+// ---- video packs (prices include IVA) ----
+const UNIT = 96;
+const PACKS = [{n:5,p:440},{n:10,p:845},{n:15,p:1225},{n:20,p:1575},{n:30,p:2245}];
+const COMMIT = {1:0, 3:.05, 6:.10, 12:.15};
+let mode = "once", months = 1;
+const eur = v => { const [i,d]=(Math.round(v*100)/100).toFixed(2).split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g,".") + (d!=="00"?","+d:"") + " €"; };
+function drawPacks(){
+  const off = mode==="month" ? COMMIT[months] : 0;
+  document.getElementById("ptiles").innerHTML = PACKS.map(k=>{
+    const price = Math.round(k.p*(1-off));
+    const per = Math.round(price/k.n*100)/100;
+    const save = Math.round((1-price/(k.n*UNIT))*100);
+    return `<div class="ptile"><div class="n">${k.n} vídeos</div>
+      <div class="tot">${eur(price)}${mode==="month"?"<small>/mes</small>":""}</div>
+      <div class="was">${eur(k.n*UNIT)}</div>
+      <div class="u">${eur(per)} por vídeo</div>
+      <span class="save">Ahorras un ${save} %</span></div>`;
+  }).join("");
+  document.getElementById("pnote").textContent = mode==="once"
+    ? "Pago único. Los vídeos del pack se usan en un plazo de 12 meses."
+    : (months===1 ? "Se renueva cada mes y lo cancelas cuando quieras." : `Compromiso de ${months} meses, pagando mes a mes. Descuento aplicado a todos los packs.`);
+}
+document.querySelectorAll(".ptoggle button").forEach(b=>b.addEventListener("click",()=>{
+  mode=b.dataset.mode;
+  document.querySelectorAll(".ptoggle button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.getElementById("commit").hidden = mode!=="month";
+  drawPacks();
+}));
+document.querySelectorAll(".commit button").forEach(b=>b.addEventListener("click",()=>{
+  months=+b.dataset.m;
+  document.querySelectorAll(".commit button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  drawPacks();
+}));
+drawPacks();
 </script>
 
 <script type="module">
