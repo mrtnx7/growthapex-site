@@ -8,7 +8,7 @@
  },
  "entries": [
   {
-   "id": "urn:air:growthapex.ai:mcp:growthapex",
+   "identifier": "urn:air:growthapex.ai:mcp:growthapex",
    "displayName": "GrowthApex MCP server",
    "type": "application/json",
    "url": "https://growthapex.ai/.well-known/mcp/server-card.json",
@@ -20,7 +20,7 @@
    ]
   },
   {
-   "id": "urn:air:growthapex.ai:docs:llms",
+   "identifier": "urn:air:growthapex.ai:docs:llms",
    "displayName": "GrowthApex site guide for LLMs",
    "type": "text/markdown",
    "url": "https://growthapex.ai/llms.txt",
@@ -31,7 +31,7 @@
    ]
   },
   {
-   "id": "urn:air:growthapex.ai:skill:growthapex-contact",
+   "identifier": "urn:air:growthapex.ai:skill:growthapex-contact",
    "displayName": "GrowthApex contact skill",
    "type": "text/markdown",
    "url": "https://growthapex.ai/.well-known/agent-skills/growthapex-contact/SKILL.md",

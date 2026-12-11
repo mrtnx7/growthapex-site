@@ -16,6 +16,7 @@ const WELL_KNOWN_TYPES = {
   'ai-catalog.json': 'application/json',
   'mcp/server-card.json': 'application/json',
   'mcp.json': 'application/json',
+  'poppy.json': 'application/json',
   'agent-skills/index.json': 'application/json',
   'agent-skills/growthapex-contact/SKILL.md': 'text/markdown; charset=utf-8',
 };
