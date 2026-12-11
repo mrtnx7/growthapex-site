@@ -651,6 +651,16 @@ h1 .slip{transform-origin:0 0}
 .incl li{padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:#d6e2e4}
 .incl li b{display:block;color:var(--ink);margin-bottom:4px}
 .incl li span{color:#a9babd;font-size:15px}
+.deck{position:relative;max-width:760px;margin:70px auto 0;aspect-ratio:16/10;perspective:1600px;outline:none;touch-action:pan-y}
+.dk{position:absolute;inset:0;border-radius:18px;overflow:hidden;border:1px solid rgba(160,250,255,.16);background:#000;transform-origin:50% 100%;transition:transform .75s cubic-bezier(.55,.05,.3,1),opacity .75s,filter .75s;box-shadow:0 34px 60px -30px rgba(0,0,0,.85);will-change:transform}
+.dk img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}
+.dkc{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;display:flex;flex-direction:column;gap:2px}
+.dkc b{font-size:17px}.dkc small{color:#c9d6d8;font-size:13px}
+.deck:focus-visible{outline:2px solid var(--cyan);outline-offset:6px;border-radius:20px}
+.deckctl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.deckctl button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(160,250,255,.25);background:rgba(255,255,255,.04);color:var(--ink);font-size:17px;cursor:pointer}
+.deckctl button:hover{border-color:var(--cyan);color:var(--cyan)}
+#dkDots{display:flex;gap:8px}#dkDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .3s,width .3s}#dkDots i.on{background:var(--cyan);width:22px;border-radius:4px}
 @media(max-width:980px){.whero{grid-template-columns:minmax(0,1fr)}.wsteps,.incl{grid-template-columns:minmax(0,1fr)}.new{grid-template-columns:1fr}.new ul{display:none}.ba{aspect-ratio:4/5}}
 @media(max-width:600px){.wform .two{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -702,6 +712,20 @@ h1 .slip{transform-origin:0 0}
 
 <section class="sec">
   <div class="secin">
+    <h2>Webs que ya hemos hecho.</h2>
+    <p class="s">Proyectos reales, publicados y funcionando.</p>
+    <div class="deck" id="deck" tabindex="0" aria-label="Webs que hemos hecho">
+      <a class="dk" href="https://ibuyit.live" target="_blank" rel="noopener"><img src="/assets/e120f58e06.webp" alt="Web de I Buy It" loading="lazy" width="800" height="500"><span class="dkc"><b>I Buy It</b><small>Plataforma de campañas · ibuyit.live</small></span></a>
+      <a class="dk" href="https://nutripilotai.app" target="_blank" rel="noopener"><img src="/assets/4468d8a4cc.webp" alt="Web de Nutripilot AI" loading="lazy" width="800" height="500"><span class="dkc"><b>Nutripilot AI</b><small>App de nutrición deportiva · nutripilotai.app</small></span></a>
+      <a class="dk" href="https://vivantrealestate.es" target="_blank" rel="noopener"><img src="/assets/fa9a827126.webp" alt="Web de Vivant Real Estate" loading="lazy" width="800" height="500"><span class="dkc"><b>Vivant Real Estate</b><small>Inmobiliaria · vivantrealestate.es</small></span></a>
+      <a class="dk" href="https://veloroof.es" target="_blank" rel="noopener"><img src="/assets/cfd13e97b2.webp" alt="Web de Veloroof" loading="lazy" width="800" height="500"><span class="dkc"><b>Veloroof</b><small>Producto tecnológico · veloroof.es</small></span></a>
+    </div>
+    <div class="deckctl"><button type="button" id="dkPrev" aria-label="Anterior">←</button><span id="dkDots"></span><button type="button" id="dkNext" aria-label="Siguiente">→</button></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="secin">
     <h2>Así de fácil.</h2>
     <p class="s">Sin reuniones, sin briefings eternos y sin pagar por adelantado.</p>
     <ol class="wsteps">
@@ -746,6 +770,51 @@ if (f) {
       body:JSON.stringify({_subject:'Nueva solicitud de web: ' + v('wName'), _template:'table', Negocio:v('wName'), Enlace:v('wLink'), Nombre:v('wWho'), Sector:v('wSector'), Idioma:document.documentElement.lang})})
       .then(r => r.ok ? r.json() : null).then(j => { if (j && String(j.success) === 'true') document.getElementById('wMail').hidden = false; }).catch(() => {});
   });
+}
+const deck = document.getElementById('deck');
+if (deck) {
+  const cards = [...deck.querySelectorAll('.dk')], n = cards.length, dots = document.getElementById('dkDots');
+  let order = cards.map((_, i) => i), busy = false, timer = 0, hover = false, seen = false;
+  cards.forEach(() => dots.appendChild(document.createElement('i')));
+  const place = (c, i, instant) => {
+    if (instant) c.style.transition = 'none';
+    c.style.zIndex = n - i;
+    c.style.transform = `translateY(${-i * 46}px) scale(${1 - i * .06})`;
+    c.style.opacity = i > 3 ? 0 : 1 - i * .18;
+    c.style.filter = `brightness(${1 - i * .2})`;
+    c.style.pointerEvents = i ? 'none' : 'auto';
+    if (instant) { c.offsetHeight; c.style.transition = ''; }
+  };
+  const layout = () => { order.forEach((ci, i) => place(cards[ci], i)); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === order[0])); };
+  const next = () => {
+    if (busy) return; busy = true;
+    const front = cards[order[0]];
+    front.style.zIndex = n + 1; front.style.transform = 'rotateX(-96deg) translateY(10px)'; front.style.opacity = 0;
+    order.push(order.shift());
+    order.forEach((ci, i) => { if (i < n - 1) place(cards[ci], i); });
+    setTimeout(() => { place(front, n - 1, true); layout(); busy = false; }, 760);
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === order[0]));
+  };
+  const prev = () => {
+    if (busy) return; busy = true;
+    order.unshift(order.pop());
+    const back = cards[order[0]];
+    back.style.transition = 'none'; back.style.zIndex = n + 1; back.style.transform = 'rotateX(-96deg) translateY(10px)'; back.style.opacity = 0; back.offsetHeight; back.style.transition = '';
+    requestAnimationFrame(() => { layout(); setTimeout(() => busy = false, 760); });
+  };
+  const loop = () => { clearTimeout(timer); timer = setTimeout(() => { if (seen && !hover && !document.hidden) next(); loop(); }, 3400); };
+  document.getElementById('dkNext').addEventListener('click', () => { next(); loop(); });
+  document.getElementById('dkPrev').addEventListener('click', () => { prev(); loop(); });
+  deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); next(); loop(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prev(); loop(); } });
+  deck.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  deck.addEventListener('pointerleave', () => hover = false);
+  let sx = 0, sy = 0, drag = false;
+  deck.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; drag = true; });
+  deck.addEventListener('pointerup', e => { if (!drag) return; drag = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) { (dx < 0 || dy > 0) ? next() : prev(); loop(); } });
+  deck.addEventListener('click', e => { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) e.preventDefault(); }, true);
+  layout(); order.forEach((ci, i) => place(cards[ci], i, true));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .4 }).observe(deck);
+  loop();
 }
 const ba = document.getElementById('ba'), r = document.getElementById('baRange');
 if (ba && r) {
