@@ -173,9 +173,9 @@ footer a:hover{color:var(--ink)}
           <tr><td>Ideas y publicación en redes</td><td class="n">No</td><td class="hl n">No</td><td class="y">Sí</td></tr>
           <tr><td>Válido para reels, anuncios y web</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="y">Sí</td></tr>
           <tr><td>Formación para usarlo</td><td class="y">Sí</td><td class="hl y">Sí</td><td class="n">No hace falta</td></tr>
-          <tr><td>Pago inicial</td><td>750 €</td><td class="hl">950 €</td><td>950 €</td></tr>
+          <tr><td>Pago inicial</td><td>750 €</td><td class="hl">950 €</td><td>1.250 €</td></tr>
           <tr><td>Cuota mensual</td><td>0 € (solo tus herramientas)</td><td class="hl">0 € (solo tus herramientas)</td><td>0 €</td></tr>
-          <tr><td>Por vídeo</td><td>Lo creas tú</td><td class="hl">Lo creas tú</td><td>49 € / 98 €</td></tr>
+          <tr><td>Por vídeo</td><td>Lo creas tú</td><td class="hl">Lo creas tú</td><td>79 € / 158 €</td></tr>
         </tbody>
       </table>
     </div>
@@ -206,7 +206,7 @@ const PLANS = [
   {name:"Tu Estudio de Vídeo", short:"Estudio de Vídeo", who:"Manejado por ti, con el sistema", price:"950 €", unit:"pago único", metal:"silver", emblem:"studio", pop:true, free:true, foot:"Sin permanencia",
    desc:"Escribes la idea y el sistema prepara el guion, genera el vídeo con tu avatar y lo edita. En un par de horas lo tienes listo para publicar.",
    feats:["Todo lo del Doble Digital","Guion, vídeo y edición automáticos, con subtítulos y tu estilo visual","Vídeo de prueba y sesión para revisar, exportar y publicar",ALL]},
-  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"950 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimo mensual: pagas solo los vídeos que pides",
+  {name:"Tu Equipo de Contenido", short:"Equipo de Contenido", who:"Manejado por nosotros", price:"1.250 €", unit:"puesta en marcha", metal:"gold", emblem:"team", per:true, foot:"Sin mínimo mensual: pagas solo los vídeos que pides",
    desc:"Acordamos contigo los temas y el estilo, y nos encargamos de las ideas, el guion, la voz, la edición y la publicación.",
    feats:["Cada vídeo listo en 48 h o menos desde que acordamos la idea","Publicados en Instagram, Facebook, TikTok y YouTube Shorts","Versiones listas para tus anuncios en Meta y otras redes","Sin herramientas que pagar ni aprender"]}
 ];
@@ -225,7 +225,7 @@ PLANS.forEach((p,i)=>{
       <div class="price"><b>${p.price}</b><span>${p.unit} <i class="iva">(no incl. IVA)</i></span></div>
       <p class="desc">${p.desc}</p>
       <ul class="feats">${p.feats.map(f=>`<li><span style="color:var(--teal)">${CHECK}</span><span>${f}</span></li>`).join("")}</ul>
-      ${p.per?`<div class="per"><div class="perl">Por vídeo <i class="iva">(no incl. IVA)</i></div><div class="chips"><div class="chip"><b>49 €</b><span>hasta 40 s</span></div><div class="chip"><b>98 €</b><span>de 40 a 80 s</span></div></div></div>`:""}
+      ${p.per?`<div class="per"><div class="perl">Por vídeo <i class="iva">(no incl. IVA)</i></div><div class="chips"><div class="chip"><b>79 €</b><span>hasta 40 s</span></div><div class="chip"><b>158 €</b><span>de 40 a 80 s</span></div></div></div>`:""}
       ${p.free?`<div class="per"><div class="perl">Cuota mensual</div><div class="freebox"><div><b>0 €<small>/mes</small></b><span>para siempre</span></div><p>No te cobramos nada al mes. Solo pagas tus herramientas de IA.</p></div></div>`:""}
     </div>
     <button class="cta" type="button" style="box-shadow:0 14px 30px -14px ${GLOW[p.metal]}"><span>Elegir este plan</span></button>
