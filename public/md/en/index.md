@@ -77,7 +77,7 @@ Quotes
 
 The follow-up nobody has time for, done kindly until the client decides.
 
-Web
+Website
 
 ### A website people find, that invites them to book.
 
