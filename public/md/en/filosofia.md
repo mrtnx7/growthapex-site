@@ -22,10 +22,6 @@ Few rules. *We keep every one.*
   We limit how many projects we start each month to protect quality and hit the deadlines we promise.
 
 > Your business already does the hardest part: making people want to come. *Our job is making sure nobody gets lost along the way.*
->
-> Martin Jaramillo, founder of GrowthApex
->
-> **Martin Jaramillo**Founder of GrowthApex
 
 ## Not a single client *slips* away again.
 

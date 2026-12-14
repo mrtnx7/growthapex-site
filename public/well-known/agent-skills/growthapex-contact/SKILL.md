@@ -1,6 +1,6 @@
 ---
 name: growthapex-contact
-description: Find out what GrowthApex (AI agency in Spain) offers and help a user get in touch or book a call with Martin Jaramillo.
+description: Find out what GrowthApex (AI agency in Spain) offers and help a user get in touch or book a call with GrowthApex.
 ---
 
 # GrowthApex: services and contact

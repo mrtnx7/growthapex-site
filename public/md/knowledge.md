@@ -1,7 +1,7 @@
 # GrowthApex: base de conocimiento del asistente
 
 ## Qué es GrowthApex
-Agencia de IA (España) que recupera el dinero que los negocios pierden en llamadas sin contestar, WhatsApps sin responder y presupuestos olvidados. Monta asistentes y sistemas de seguimiento con IA que trabajan 24/7 en nombre del negocio. Lo dirige Martin Jaramillo. Titular legal: Global Sport Brands, S.L.
+Agencia de IA (España) que recupera el dinero que los negocios pierden en llamadas sin contestar, WhatsApps sin responder y presupuestos olvidados. Monta asistentes y sistemas de seguimiento con IA que trabajan 24/7 en nombre del negocio. Titular legal: Global Sport Brands, S.L.
 
 ## Servicios
 1. **Recuperación de clientes**: contesta llamadas y WhatsApps a cualquier hora, hace seguimiento de presupuestos no confirmados, recuerda revisiones y reactiva clientes. Reserva citas directamente en la agenda.

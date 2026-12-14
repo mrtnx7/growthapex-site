@@ -1,6 +1,6 @@
 # GrowthApex
 
-> AI agency in Spain run by Martin Jaramillo. We win back the money businesses lose to missed calls, unanswered WhatsApps and forgotten quotes, with AI assistants and follow-up systems that work 24/7. We also build websites (shown before you pay) and custom software. No published prices; starting costs 0 € and the exact price is given on a call.
+> AI agency in Spain. We win back the money businesses lose to missed calls, unanswered WhatsApps and forgotten quotes, with AI assistants and follow-up systems that work 24/7. We also build websites (shown before you pay) and custom software. No published prices; starting costs 0 € and the exact price is given on a call.
 
 Every page is also available as Markdown: send `Accept: text/markdown`, or use the links below.
 Book a call: https://calendly.com/martin-growthapex/30min · WhatsApp: +34 697 313 966 · Email: martin@growthapex.ai

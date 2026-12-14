@@ -149,10 +149,6 @@ Not convinced after a month? You walk away. Simple as that.
 * You walk away. No lock-in, no penalty.
 
 > Your business already does the hardest part: making people want to come. *Our job is making sure nobody gets lost along the way.*
->
-> Martin Jaramillo, founder of GrowthApex
->
-> **Martin Jaramillo**Founder of GrowthApex
 
 ## Not a single client *slips* away again.
 

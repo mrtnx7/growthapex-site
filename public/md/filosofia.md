@@ -22,10 +22,6 @@ Pocas reglas. *Las cumplimos todas.*
   Limitamos cuántos proyectos empezamos cada mes para cuidar la calidad y cumplir los plazos que prometemos.
 
 > Tu negocio ya hace lo más difícil: que la gente quiera venir. *Nuestro trabajo es que nadie se quede por el camino.*
->
-> Martin Jaramillo, fundador de GrowthApex
->
-> **Martin Jaramillo**Fundador de GrowthApex
 
 ## Que no se te *escape* ni uno más.
 

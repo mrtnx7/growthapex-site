@@ -149,10 +149,6 @@ Si al mes no te convence, lo dejas. Así de simple.
 * Lo dejas. Sin permanencia y sin penalización.
 
 > Tu negocio ya hace lo más difícil: que la gente quiera venir. *Nuestro trabajo es que nadie se quede por el camino.*
->
-> Martin Jaramillo, fundador de GrowthApex
->
-> **Martin Jaramillo**Fundador de GrowthApex
 
 ## Que no se te *escape* ni uno más.
 
