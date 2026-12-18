@@ -17,15 +17,15 @@
   "triggers": { "crons": ["25 17,18 * * *"] },
   "vars": {
     // email:Name:role  (role = rep or admin)
-    "OS_USERS": "samueljaramilloalv@gmail.com:Samuel:rep,adrianaalvarezr@icloud.com:Adriana:rep,martin@growthapex.ai:Martin:admin",
+    "OS_USERS": "samueljaramilloalv@gmail.com:Samuel:rep,adrianaalvarezr@icloud.com:Adriana:rep,martin.jaramillo.nft@gmail.com:Martin:admin,martin@growthapex.ai:Martin:admin",
     "OS_START": "2026-12-18",
     "OS_GOALS": "5000,10000,15000",
     "OS_MARKETS": "Spain",
     "OS_COMMISSION": "0.2",
     // Cloudflare Zero Trust > Settings: your team domain, e.g. growthapex.cloudflareaccess.com
-    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_TEAM_DOMAIN": "wandering-violet-090a.cloudflareaccess.com",
     // Cloudflare Zero Trust > Access > Applications > GrowthApex OS > Application Audience (AUD) Tag
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "f65d9851fe9c57186543d5045842544e04fa5dccc553ef177dc633df231cff8c"
   }
   // Secret (not here): NOTION_TOKEN  ->  npx wrangler secret put NOTION_TOKEN
 }
