@@ -652,8 +652,9 @@ async function company(env, user) {
      FROM events WHERE day >= ? AND outcome IN (${CALL_OUTCOMES.map(() => '?').join(',')}) GROUP BY hour ORDER BY hour`,
     [...OWNER, since, ...CALL_OUTCOMES]);
   const ms = salesMonths(cfg.start);
+  const helpQs = await s.q('SELECT ts, rep, q, ok FROM help_log ORDER BY id DESC LIMIT 12');
   return out({
-    month: month.n,
+    month: month.n, helpQs,
     revenue: {
       total: revenueFrom(deals, { start: ms[0].start, end: ms[2].end }, cfg.commission).cash,
       thisMonth: revenueFrom(deals, month, cfg.commission).cash,
@@ -680,6 +681,70 @@ async function search(env, user, q) {
   if (digits.length >= 4) or.push({ property: 'Phone', phone_number: { contains: digits.slice(-6) } }, { property: 'WhatsApp Number', phone_number: { contains: digits.slice(-6) } });
   const r = (await notion(env).query(DS.crm, { filter: { or }, max: 20 })).map(toLead);
   return out({ results: r.filter(l => canTouch(user, l)), hidden: r.filter(l => !canTouch(user, l)).map(l => ({ company: l.company, rep: l.rep })) });
+}
+
+
+// ---------------- help: "Pregúntale a Ava" (Workers AI) ----------------
+const HELP_MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/meta/llama-3.1-8b-instruct'];
+let helpCache = null;
+async function helpKnowledge(env) {
+  if (helpCache) return helpCache;
+  const get = async p => { const r = await env.ASSETS.fetch(new Request('https://growthapex.ai' + p)); return r.ok ? r.text() : ''; };
+  const [ayuda, guion] = await Promise.all([get('/os/ayuda.json'), get('/os/guion.js')]);
+  let faq = '';
+  try { faq = JSON.parse(ayuda).faq.map(x => `P: ${x.q}\nR: ${x.a}`).join('\n\n'); } catch {}
+  helpCache = { faq, guion: guion.replace(/^\/\/.*$/gm, '').slice(0, 30000) };
+  return helpCache;
+}
+
+function helpSystem(user, k, cfg) {
+  return `Eres Ava, la ayudante del equipo comercial de GrowthApex (agencia de Alicante que vende webs a negocios locales). Ayudas a ${user.name} a usar la app GrowthApex OS y el manual de ventas.
+
+Cómo responder:
+- En español de España, tuteando, cercano y claro. Respuestas cortas: 2 a 6 frases, o pasos numerados si es un "cómo se hace". Sin rodeos.
+- Usa solo la información de abajo. Si no está o no estás segura, dilo y recomienda pulsar "Avisar a Martin" en el lead. Nunca te inventes precios, condiciones, descuentos ni normas.
+- Para frases que decir al cliente, cita el guion tal cual.
+- No hablas con clientes ni mandas mensajes: solo ayudas al comercial.
+
+LA APP (growthapex.ai/os)
+- Pestañas: Hoy (lista de llamadas y resultado de cada llamada), Clientes (ventas tras el sí, paso a paso, y demos en cuenta atrás de 7 días), Números (cobrado vs objetivo, comisión, embudo), Equipo (progreso del equipo), Guion (manual buscable). Botón lupa: buscar negocio por nombre o teléfono. Botón ?: ayuda, tutorial y tú.
+- Resultados en Hoy: No contesta, Buzón de voz, Recepción, Llamar más tarde, Le mando la demo, Ha visto la demo, Precio dicho: lo piensa, ¡Sí! Cerrar venta, No gracias, Número malo/cerrado, No me llaméis más. También "Solo he mandado un mensaje", "Avisar a Martin" y "Saltar".
+- La app actualiza el CRM de Notion, programa el siguiente seguimiento y pasa al siguiente lead.
+- Objetivos: ${cfg.goals.map((g, i) => `mes ${i + 1}: ${g} €`).join(', ')} cobrados sin IVA por comercial; meses desde el ${cfg.start}. Comisión ${Math.round(cfg.commission * 100)} % del alta cuando el cliente ha pagado los dos pagos. Llamadas al día: 80 el primer mes, 120 a 150 después.
+
+PREGUNTAS FRECUENTES
+${k.faq}
+
+MANUAL: GUIONES, OBJECIONES, MENSAJES Y CHULETA (datos de la app)
+${k.guion}`;
+}
+
+async function help(env, user, body) {
+  const cfg = config(env), s = store(env), m = madrid();
+  const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-8)
+    .filter(x => x && (x.role === 'user' || x.role === 'assistant'))
+    .map(x => ({ role: x.role, content: clean(x.content, 1200) })).filter(x => x.content);
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return fail(400, 'Escribe tu pregunta');
+  const key = `help:${m.date}:${user.name}`;
+  const used = Number((await s.q('SELECT value FROM meta WHERE key = ?', [key]))[0]?.value || 0);
+  if (used >= 80) return out({ answer: 'Por hoy ya me has hecho muchas preguntas 😅 Mira las preguntas frecuentes de abajo o pulsa “Avisar a Martin”.', fallback: true });
+  await s.q('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [key, String(used + 1)]);
+  const q = msgs[msgs.length - 1].content;
+  if (!env.AI) return out({ answer: null, fallback: true });
+  const k = await helpKnowledge(env);
+  const messages = [{ role: 'system', content: helpSystem(user, k, cfg) }, ...msgs];
+  for (const model of [env.OS_HELP_MODEL, ...HELP_MODELS].filter(Boolean)) {
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: 600, temperature: 0.2 });
+      const answer = String(r?.response ?? r?.result?.response ?? '').trim();
+      if (answer) {
+        await s.q('INSERT INTO help_log (ts, rep, q, ok) VALUES (?, ?, ?, 1)', [Date.now(), user.name, q.slice(0, 300)]);
+        return out({ answer });
+      }
+    } catch (e) { console.error('help model', model, e.message); }
+  }
+  await s.q('INSERT INTO help_log (ts, rep, q, ok) VALUES (?, ?, ?, 0)', [Date.now(), user.name, q.slice(0, 300)]);
+  return out({ answer: null, fallback: true });
 }
 
 // ---------------- router ----------------
@@ -721,6 +786,7 @@ export async function handleApi(req, env, user, path) {
       await store(env).q('INSERT INTO payouts (rep, amount, ts, note) VALUES (?, ?, ?, ?)', [body.rep, amount, Date.now(), clean(body.note, 200)]);
       return out({ ok: true });
     }
+    case 'POST help': return help(env, user, body);
     case 'POST escalate': {
       const lead = body.id ? await getLead(env, body.id) : null;
       if (lead && !canTouch(user, lead)) return fail(403, 'No es tu lead');

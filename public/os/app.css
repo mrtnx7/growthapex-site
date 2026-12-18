@@ -152,3 +152,31 @@ table.t td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .inbox-item{border-top:1px solid var(--line);padding:10px 0}
 .inbox-item pre{white-space:pre-wrap;font:13px/1.45 "Hanken Grotesk",system-ui;color:var(--muted);margin:6px 0}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
+
+#helpBtn{font-weight:700;font-size:16px}
+.tour{position:fixed;inset:0;z-index:80}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:2px solid var(--cyan);transition:all .25s ease;pointer-events:none}
+.tour-hole.none{top:50%;left:50%;width:0;height:0;border:0}
+.tour-card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--safe-b));width:min(520px,calc(100vw - 24px));background:#0c1417;border:1px solid rgba(0,240,255,.35);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tour-card.top{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px))}
+.tour-card h3{margin:0 0 6px;font-size:17px}
+.tour-card p{margin:0 0 12px;color:#cfe0e2}
+.tour-dots{display:flex;gap:4px;margin-bottom:10px}
+.tour-dots i{flex:1;height:3px;border-radius:3px;background:var(--line)}
+.tour-dots i.on{background:var(--cyan)}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:4px 0}
+.bubble{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;font-size:14.5px}
+.bubble.me{align-self:flex-end;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.3)}
+.bubble.ava{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.bubble.typing{color:var(--muted)}
+.ask{display:flex;gap:8px;margin-top:8px}
+.ask input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+.ask input:focus{border-color:rgba(0,240,255,.5)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugs button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.faq-g{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 4px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{padding:12px 2px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.faq summary::after{content:"+";color:var(--muted)}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;color:#cfe0e2;white-space:pre-wrap}

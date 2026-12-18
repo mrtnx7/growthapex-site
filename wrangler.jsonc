@@ -13,6 +13,8 @@
     "bindings": [{ "name": "OSDB", "class_name": "OsStore" }]
   },
   "migrations": [{ "tag": "os-v1", "new_sqlite_classes": ["OsStore"] }],
+  // "Pregúntale a Ava" help chat in the OS (Workers AI, free daily allowance)
+  "ai": { "binding": "AI" },
   // 19:25 Madrid in winter (18:25 UTC) and summer (17:25 UTC); the code checks the Madrid hour
   "triggers": { "crons": ["25 17,18 * * *"] },
   "vars": {

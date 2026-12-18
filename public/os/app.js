@@ -93,7 +93,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[d
 function go(v) {
   S.view = v; renderTabs(); window.scrollTo(0, 0);
   app.className = v === 'empresa' ? 'wide' : '';
-  ({ hoy: viewHoy, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa })[v]();
+  ({ hoy: viewHoy, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa, ayuda: viewAyuda })[v]();
   try { localStorage.setItem('os.view', v); } catch {}
 }
 
@@ -138,8 +138,10 @@ function renderHoy() {
       <div class="stat ${st.yes ? 'ok' : ''}"><b>${st.yes}</b><span>ventas</span></div>
     </div>
     ${bar(st.dials, target)}
-    ${t.banner ? `<div class="banner ${t.banner.kind}">${esc(t.banner.text)}</div>` : ''}`;
+    ${t.banner ? `<div class="banner ${t.banner.kind}">${esc(t.banner.text)}</div>` : ''}
+    ${firstDays() ? `<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>¿Alguna duda con la app o el guion? Pregúntale a Ava.</span><button class="btn sm" id="askAva">Preguntar</button></div>` : ''}`;
   if (!lead) {
+    setTimeout(() => { const aa = $('#askAva'); if (aa) aa.onclick = () => go('ayuda'); });
     app.innerHTML = hi + `<div class="card empty">No te quedan llamadas para hoy 🎉<br><span class="small">Si es pronto, avisa a Martin para que verifique más leads.</span></div>`;
     return;
   }
@@ -173,6 +175,7 @@ function renderHoy() {
   $$('.queue .item').forEach(i => i.onclick = () => { S.currentId = i.dataset.id; renderHoy(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#skip').onclick = () => { const i = list.findIndex(l => l.id === lead.id); S.currentId = (list[i + 1] || list[0]).id; renderHoy(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('#escalate').onclick = () => escalate(lead);
+  const aa = $('#askAva'); if (aa) aa.onclick = () => go('ayuda');
   bindLeadCard(lead);
 }
 
@@ -684,6 +687,10 @@ async function viewEmpresa() {
       <div class="bars-x">${hrs.map(h => `<span>${h.hour}</span>`).join('')}</div>
       <div class="sub">Altura: llamadas. Brillo: % que acaba hablando con el dueño.</div>` : '<div class="sub">Sin datos todavía</div>'}
     </div>
+    <div class="card"><h3>Lo que le preguntan a Ava</h3>
+      ${(d.helpQs || []).length ? d.helpQs.map(x => `<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(x.rep)}</b> · ${new Date(x.ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${x.ok ? '' : ' · <span style="color:var(--amber)">sin respuesta</span>'}<br>${esc(x.q)}</div>`).join('') : '<div class="sub">Nadie ha preguntado nada todavía</div>'}
+      <div class="sub" style="margin-top:6px">Si algo se repite, es una pista de qué explicar mejor en el manual.</div>
+    </div>
   </div>
   <h2>Para Martin <span class="sub">(${d.inbox.length} pendientes)</span></h2>
   <div class="card">${d.inbox.length ? d.inbox.map(x => `<div class="inbox-item">
@@ -702,6 +709,115 @@ async function viewEmpresa() {
   });
 }
 
+
+// ---------------- Ayuda: tutorial, FAQ y Ava ----------------
+let AYUDA = null;
+async function ayuda() {
+  if (AYUDA) return AYUDA;
+  try { AYUDA = await (await fetch('/os/ayuda.json', { credentials: 'same-origin' })).json(); } catch { AYUDA = { tour: [], faq: [] }; }
+  return AYUDA;
+}
+function firstDays() {
+  let first = null;
+  try { first = localStorage.getItem('os.first'); if (!first) { first = String(Date.now()); localStorage.setItem('os.first', first); } } catch { return true; }
+  return Date.now() - Number(first) < 10 * 86400000;
+}
+$('#helpBtn').onclick = () => go('ayuda');
+
+S.chat = [];
+async function viewAyuda() {
+  const A = await ayuda();
+  if (S.view !== 'ayuda') return;
+  const groups = [...new Set(A.faq.map(f => f.g))];
+  app.innerHTML = `<h1>Ayuda</h1>
+    <div class="card hi">
+      <div class="row between"><h3 style="margin:0">Pregúntale a Ava 💬</h3><button class="btn sm ghost" id="tourAgain">Ver el tutorial</button></div>
+      <div class="sub">Sobre la app, el guion, las objeciones o qué hacer en un caso concreto. Para algo que tenga que decidir Martin, usa “Avisar a Martin” en el lead.</div>
+      <div class="chat" id="chat"></div>
+      <div class="sugs" id="sugs">${['¿Qué hago si me piden descuento?', '¿Cuándo marco el primer pago?', 'Me dicen que lo tienen que pensar', '¿Cómo se calcula mi comisión?'].map(q => `<button>${esc(q)}</button>`).join('')}</div>
+      <form class="ask" id="ask"><input id="askIn" placeholder="Escribe tu pregunta…" autocomplete="off"><button class="btn primary" id="askBtn">Enviar</button></form>
+    </div>
+    <h2>Preguntas frecuentes</h2>
+    <div class="field"><input id="faqQ" placeholder="Buscar en las preguntas…"></div>
+    <div class="faq" id="faq"></div>`;
+  const drawChat = () => {
+    $('#chat').innerHTML = S.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ava'}${m.typing ? ' typing' : ''}">${esc(m.content)}</div>`).join('')
+      || '<div class="bubble ava">¡Hola! Soy Ava. Pregúntame lo que quieras sobre la app o el manual 🙂</div>';
+    $('#chat').scrollTop = 1e6;
+    $('#sugs').hidden = S.chat.length > 0;
+  };
+  const drawFaq = q => {
+    q = (q || '').toLowerCase();
+    $('#faq').innerHTML = groups.map(g => {
+      const items = A.faq.filter(f => f.g === g && (!q || (f.q + ' ' + f.a).toLowerCase().includes(q)));
+      return items.length ? `<div class="faq-g">${esc(g)}</div>` + items.map(f => `<details ${q ? 'open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('') : '';
+    }).join('') || '<div class="empty">Nada con eso. Pregúntale a Ava arriba.</div>';
+  };
+  const ask = async text => {
+    text = text.trim(); if (!text || S.busy) return;
+    S.busy = true;
+    S.chat.push({ role: 'user', content: text });
+    S.chat.push({ role: 'assistant', content: 'Pensando…', typing: true });
+    drawChat(); $('#askIn').value = '';
+    let answer;
+    try {
+      const r = await api('help', { messages: S.chat.filter(m => !m.typing).slice(-8).map(({ role, content }) => ({ role, content })) });
+      answer = r.answer;
+    } catch (e) { answer = null; }
+    if (!answer) {
+      const words = text.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+      const best = A.faq.map(f => ({ f, n: words.filter(w => (f.q + ' ' + f.a).toLowerCase().includes(w)).length })).sort((a, b) => b.n - a.n)[0];
+      answer = best && best.n ? `Ahora mismo no puedo pensar bien, pero esto te puede servir:\n\n${best.f.q}\n${best.f.a}` : 'Ahora mismo no puedo responder. Mira las preguntas frecuentes de abajo o pulsa “Avisar a Martin”.';
+    }
+    S.chat.pop(); S.chat.push({ role: 'assistant', content: answer });
+    S.busy = false;
+    if (S.view === 'ayuda') drawChat();
+  };
+  drawChat(); drawFaq('');
+  $('#ask').onsubmit = e => { e.preventDefault(); ask($('#askIn').value); };
+  $$('#sugs button').forEach(b => b.onclick = () => ask(b.textContent));
+  $('#faqQ').oninput = e => drawFaq(e.target.value);
+  $('#tourAgain').onclick = () => startTour();
+}
+
+let TOUR = { i: 0 };
+async function startTour() {
+  const A = await ayuda();
+  if (!A.tour.length) return;
+  TOUR = { i: 0, steps: A.tour };
+  $('#tour').hidden = false;
+  showStep();
+}
+function endTour() {
+  $('#tour').hidden = true;
+  try { localStorage.setItem('os.tour', '1'); } catch {}
+}
+async function showStep() {
+  const st = TOUR.steps[TOUR.i];
+  if (st.view && S.view !== st.view) { go(st.view); await new Promise(r => setTimeout(r, st.view === 'hoy' && !S.today ? 2500 : 700)); }
+  let el = st.sel ? document.querySelector(st.sel) : null;
+  for (let k = 0; !el && st.sel && k < 10; k++) { await new Promise(r => setTimeout(r, 300)); el = document.querySelector(st.sel); }
+  const hole = $('#tourHole'), card = $('#tourCard');
+  if (el) {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await new Promise(r => setTimeout(r, 120));
+    const r = el.getBoundingClientRect(), pad = 6;
+    Object.assign(hole.style, { top: r.top - pad + 'px', left: r.left - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    hole.className = 'tour-hole';
+    card.className = 'tour-card' + (r.top + r.height / 2 > window.innerHeight * 0.55 ? ' top' : '');
+  } else {
+    hole.className = 'tour-hole none'; card.className = 'tour-card';
+  }
+  const last = TOUR.i === TOUR.steps.length - 1;
+  card.innerHTML = `<div class="tour-dots">${TOUR.steps.map((_, k) => `<i class="${k <= TOUR.i ? 'on' : ''}"></i>`).join('')}</div>
+    <h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
+    <div class="row" style="gap:8px">${TOUR.i ? '<button class="btn ghost sm" id="tPrev">Atrás</button>' : '<button class="btn ghost sm" id="tSkip">Saltar</button>'}
+    <button class="btn primary grow" id="tNext">${last ? '¡Empezar!' : 'Siguiente'}</button></div>`;
+  $('#tNext').onclick = () => { if (last) { endTour(); go('hoy'); } else { TOUR.i++; showStep(); } };
+  const pv = $('#tPrev'); if (pv) pv.onclick = () => { TOUR.i--; showStep(); };
+  const sk = $('#tSkip'); if (sk) sk.onclick = endTour;
+}
+
 // ---------------- boot ----------------
 (async () => {
   try { S.me = await api('me'); }
@@ -709,7 +825,10 @@ async function viewEmpresa() {
   $('#who').textContent = S.me.user.name;
   let v = 'hoy'; try { v = localStorage.getItem('os.view') || 'hoy'; } catch {}
   if (v === 'empresa' && S.me.user.role !== 'admin') v = 'hoy';
+  let seen = null; try { seen = localStorage.getItem('os.tour'); } catch {}
+  if (!seen) v = 'hoy';
   go(v);
+  if (!seen) setTimeout(() => startTour(), 900);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'hoy' && $('#sheetWrap').hidden) loadToday(true).then(renderHoy); });
 })();
 })();
