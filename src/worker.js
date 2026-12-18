@@ -3,6 +3,10 @@
 //  - discovery files under /.well-known/ (stored in public/well-known/)
 //  - a small read-only MCP server at /mcp (services, FAQ, contact)
 
+import { identify, handleApi, nightly } from './os/api.js';
+import { madrid } from './os/time.js';
+export { OsStore } from './os/store.js';
+
 const SITE = 'https://growthapex.ai';
 const LINKS = [
   '</.well-known/api-catalog>; rel="api-catalog"',
@@ -100,6 +104,8 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname;
 
+    if (path === '/os' || path.startsWith('/os/')) return os(req, env, path);
+
     if (path === '/mcp' || path === '/mcp/') return mcp(env, req);
     if (path === '/mcp/health') return new Response('{"status":"ok"}', { headers: { 'Content-Type': 'application/json', ...CORS } });
 
@@ -124,7 +130,42 @@ export default {
     }
     return res;
   },
+
+  // 19:25 Madrid: write each rep's day to the Notion scoreboard and request demo takedowns.
+  // Two UTC slots so it fires at 19:25 in both winter and summer time.
+  async scheduled(event, env, ctx) {
+    if (madrid(new Date(event.scheduledTime)).hour !== 19 && !env.OS_DEV_USER) return;
+    ctx.waitUntil(nightly(env));
+  },
 };
+
+// ---------- GrowthApex OS (sales team app, behind Cloudflare Access) ----------
+const OS_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
+
+async function os(req, env, path) {
+  const who = await identify(req, env);
+  if (who.error) {
+    const msg = who.error === 401
+      ? 'Inicia sesión en growthapex.ai/os con tu correo.'
+      : `El correo ${String(who.email).replace(/[<>&"]/g, '')} no tiene acceso. Pídeselo a Martin.`;
+    if (path.startsWith('/os/api/')) return new Response(JSON.stringify({ error: msg }), { status: who.error, headers: { 'Content-Type': 'application/json', ...OS_HEADERS } });
+    return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GrowthApex OS</title><body style="font:16px system-ui;background:#05080d;color:#e6edf3;display:grid;place-items:center;height:100vh;margin:0;padding:24px;text-align:center"><p>${msg}</p>`,
+      { status: who.error, headers: { 'Content-Type': 'text/html; charset=utf-8', ...OS_HEADERS } });
+  }
+  if (path.startsWith('/os/api/')) {
+    try {
+      const res = await handleApi(req, env, who.user, path.slice('/os/api/'.length));
+      return withHeaders(res, OS_HEADERS);
+    } catch (e) {
+      console.error('os api', e);
+      const notionDown = /Notion/.test(e.message || '');
+      return new Response(JSON.stringify({ error: notionDown ? 'No se pudo hablar con Notion. Prueba otra vez en un momento.' : 'Algo ha fallado. Prueba otra vez.' }), { status: 502, headers: { 'Content-Type': 'application/json', ...OS_HEADERS } });
+    }
+  }
+  const file = path === '/os' ? '/os/' : path;
+  const res = await env.ASSETS.fetch(new Request(new URL(file, req.url), { headers: req.headers }));
+  return withHeaders(res, OS_HEADERS);
+}
 
 function withHeaders(res, h) {
   const r = new Response(res.body, res);
