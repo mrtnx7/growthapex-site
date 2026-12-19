@@ -4,7 +4,7 @@ window.GUION = [
   {
     id: 'frio', title: 'Llamada en frío (España)', items: [
       { h: '1. Apertura', t: '“Hola, buenos días, ¿[Nombre del dueño]?”', tip: 'Busca el nombre antes de marcar: respuestas a reseñas de Google, Instagram o el CRM. Nunca abras con “¿hablo con el dueño?”. Sin nombre: “Hola, buenos días, ¿hablo con [Negocio]? … ¿Con quién hablo?”. Tono tranquilo, despacio, como quien llama a un conocido.' },
-      { h: '2. Quién eres y la frase de baja (siempre)', t: '“Soy [tu nombre], de GrowthApex, una agencia de Alicante. Es una llamada comercial y muy rápida: si prefieres que no te volvamos a llamar, me lo dices y lo apunto. ¿Me das 20 segundos y te cuento por qué te llamo?”' },
+      { h: '2. Quién eres y la frase de baja (siempre)', t: '“Soy [tu nombre], de GrowthApex, una agencia española. Es una llamada comercial y muy rápida: si prefieres que no te volvamos a llamar, me lo dices y lo apunto. ¿Me das 20 segundos y te cuento por qué te llamo?”' },
       { h: '3. El detalle, y te callas', t: '“He visto que [Negocio] tiene [reseñas] reseñas con un [nota] en Google, pero no tenéis web propia. ¿Hay algún motivo en concreto?”', tip: 'Pausa. Deja que hable: su respuesta te dice qué objeción vendrá después.' },
       { h: '4. Puente', t: 'Con motivo: “Sí, lo entiendo perfectamente, hay muchos negocios que funcionan así. Lo que vemos con negocios como el vuestro es que, con una web sencilla, os encuentra más gente y os llaman y reservan más.”\nSin motivo: “Normal, seguro que tenéis bastante trabajo como para estar con eso. Lo que vemos es que, incluso con una web sencilla, os encuentra más gente y os llaman y reservan más.”' },
       { h: '5. El regalo y el permiso', t: '“Por eso te llamo: os hemos preparado ya una web con vuestros servicios, horarios y reseñas, para que la veáis sin ningún compromiso. ¿Te la paso por WhatsApp a este número y le echas un vistazo?”', tip: 'Si es un fijo: “¿A qué móvil te la mando para que la veas?”. Si aún no hay demo: “Si te parece, te la preparamos hoy mismo y te la mandamos.” Nunca digas que está hecha si no lo está.' },
@@ -18,7 +18,7 @@ window.GUION = [
   },
   {
     id: 'recepcion', title: 'Recepción o empleado', items: [
-      { h: 'Guion', t: '“Hola, buenos días. Soy [tu nombre], de GrowthApex, una agencia de Alicante. Es una llamada comercial: os hemos preparado una web para [Negocio] y quería enseñársela a quien lleva el negocio. Perdona, ¿cómo te llamas? … Encantado, [nombre]. ¿Quién sería la mejor persona para verla? … ¿Y a qué hora es mejor pillarle?”' },
+      { h: 'Guion', t: '“Hola, buenos días. Soy [tu nombre], de GrowthApex, una agencia española. Es una llamada comercial: os hemos preparado una web para [Negocio] y quería enseñársela a quien lleva el negocio. Perdona, ¿cómo te llamas? … Encantado, [nombre]. ¿Quién sería la mejor persona para verla? … ¿Y a qué hora es mejor pillarle?”' },
       { h: 'Despedida', t: '“Muchísimas gracias, [nombre], me has ayudado un montón.”', tip: 'Apunta su nombre, el del dueño y la mejor hora. La próxima llamada empieza saludándole por su nombre.' },
       { h: 'Dejar el enlace', t: '“¿Le puedo dejar el enlace por WhatsApp a este número para que lo vea el dueño?”' },
     ],
@@ -103,7 +103,7 @@ window.GUION = [
       { h: '“¿Puedo darme de baja?”', t: '“Cuando quieras, la cuota no tiene permanencia. Lo único que no se devuelve es el alta.”' },
       { h: '“¿El precio lleva IVA?”', t: '“No, el IVA va aparte: 500 € más IVA de alta y 69 € más IVA al mes.”' },
       { h: '“¿Sale en Google?”', t: '“Está preparada para que Google la encuentre y la enlazamos a vuestra ficha. No prometemos posiciones.”' },
-      { h: '“¿Sois una empresa de verdad?”', t: '“Sí, somos GrowthApex, una agencia de Alicante. Podéis ver nuestro trabajo en growthapex.ai.”' },
+      { h: '“¿Sois una empresa de verdad?”', t: '“Sí, somos GrowthApex, una agencia española con sede en Alicante. Podéis ver nuestro trabajo en growthapex.ai.”' },
     ],
   },
   {
