@@ -641,6 +641,7 @@ async function viewEmpresa() {
   const hrs = Array.from({ length: 12 }, (_, i) => i + 9).map(h => d.hours.find(x => x.hour === h) || { hour: h, dials: 0, owner: 0 });
   const maxH = Math.max(1, ...hrs.map(h => h.dials));
   app.innerHTML = `<h1>Empresa</h1><div class="sub">Mes ${d.month} del plan · todo sin IVA</div>
+  <div class="card" style="margin-top:10px">${docLinks(true)}</div>
   <div class="grid2" style="margin-top:10px">
     <div class="card hi"><h3>Facturación (altas cobradas)</h3>
       <div class="big">${eur(d.revenue.total)}</div><div class="sub">desde el inicio</div>
@@ -718,6 +719,16 @@ async function viewEmpresa() {
 
 
 // ---------------- Ayuda: tutorial, FAQ y Ava ----------------
+
+const DOCS = {
+  es: 'https://claude.ai/artifact/PD4ZAYSqxLx69cXp32N3Jq',
+  en: 'https://claude.ai/artifact/T212tFUiNmFwvkgnZcv1UF',
+  plan: 'https://claude.ai/artifact/ScebMN1wLTLgDdw1sLtW2b',
+};
+const docLinks = admin => `<div class="row wrap" style="gap:8px">
+  <a class="btn sm" href="${DOCS.es}" target="_blank" rel="noopener">📘 Manual de ventas (español)</a>
+  <a class="btn sm ghost" href="${DOCS.en}" target="_blank" rel="noopener">📗 Sales manual (English)</a>
+  ${admin ? `<a class="btn sm ghost" href="${DOCS.plan}" target="_blank" rel="noopener">🗂️ Plan de lanzamiento (solo Martin)</a>` : ''}</div>`;
 let AYUDA = null;
 async function ayuda() {
   if (AYUDA) return AYUDA;
@@ -744,6 +755,8 @@ async function viewAyuda() {
       <div class="sugs" id="sugs">${['¿Qué hago si me piden descuento?', '¿Cuándo marco el primer pago?', 'Me dicen que lo tienen que pensar', '¿Cómo se calcula mi comisión?'].map(q => `<button>${esc(q)}</button>`).join('')}</div>
       <form class="ask" id="ask"><input id="askIn" placeholder="Escribe tu pregunta…" autocomplete="off"><button class="btn primary" id="askBtn">Enviar</button></form>
     </div>
+    <h2>Manuales</h2>
+    <div class="card">${docLinks(false)}<div class="sub" style="margin-top:8px">El manual completo: oferta, guiones, objeciones, cobro y todo el proceso. En la pestaña Guion tienes lo esencial a mano.</div></div>
     <h2>Preguntas frecuentes</h2>
     <div class="field"><input id="faqQ" placeholder="Buscar en las preguntas…"></div>
     <div class="faq" id="faq"></div>`;
