@@ -168,6 +168,11 @@ async function os(req, env, path) {
   }
   const file = path === '/os' ? '/os/' : path;
   const res = await env.ASSETS.fetch(new Request(new URL(file, req.url), { headers: req.headers }));
+  if (path.endsWith('.pdf')) {
+    // the browser's PDF viewer runs in a frame: no X-Frame-Options here, open inline with a readable name
+    const { 'X-Frame-Options': _xfo, ...pdfHeaders } = OS_HEADERS;
+    return withHeaders(res, { ...pdfHeaders, 'Content-Disposition': `inline; filename="${path.split('/').pop()}"` });
+  }
   return withHeaders(res, OS_HEADERS);
 }
 
