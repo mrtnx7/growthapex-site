@@ -162,6 +162,10 @@ async function os(req, env, path) {
       return new Response(JSON.stringify({ error: notionDown ? 'No se pudo hablar con Notion. Prueba otra vez en un momento.' : 'Algo ha fallado. Prueba otra vez.' }), { status: 502, headers: { 'Content-Type': 'application/json', ...OS_HEADERS } });
     }
   }
+  // Martin-only files (launch plan)
+  if (path.startsWith('/os/private/') && who.user.role !== 'admin') {
+    return new Response('Solo Martin', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...OS_HEADERS } });
+  }
   const file = path === '/os' ? '/os/' : path;
   const res = await env.ASSETS.fetch(new Request(new URL(file, req.url), { headers: req.headers }));
   return withHeaders(res, OS_HEADERS);

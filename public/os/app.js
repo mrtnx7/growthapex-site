@@ -721,9 +721,9 @@ async function viewEmpresa() {
 // ---------------- Ayuda: tutorial, FAQ y Ava ----------------
 
 const DOCS = {
-  es: 'https://claude.ai/artifact/PD4ZAYSqxLx69cXp32N3Jq',
-  en: 'https://claude.ai/artifact/T212tFUiNmFwvkgnZcv1UF',
-  plan: 'https://claude.ai/artifact/ScebMN1wLTLgDdw1sLtW2b',
+  es: '/os/docs/manual-de-ventas.pdf',
+  en: '/os/docs/sales-manual-english.pdf',
+  plan: '/os/private/plan-de-lanzamiento.pdf',
 };
 const docLinks = admin => `<div class="row wrap" style="gap:8px">
   <a class="btn sm" href="${DOCS.es}" target="_blank" rel="noopener">📘 Manual de ventas (español)</a>
