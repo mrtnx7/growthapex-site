@@ -678,6 +678,7 @@ async function viewEmpresa() {
         <div class="kpi"><b>${L.avgDials}</b><span>llamadas nuevas al día (equipo)</span></div>
       </div>
       ${L.daysLeft !== null && L.daysLeft < 3 ? '<div class="banner stop">Quedan menos de 3 días de leads: verifica más o arranca la máquina.</div>' : ''}
+      ${L.needsVerification ? `<button class="btn sm" id="releaseBtn" style="margin-top:8px">Pasar a “Ready To Dial” los que superan la verificación automática</button><div class="sub" style="margin-top:4px">Teléfono público de Google y fuera del registro No Contactar. Sin Lista Robinson.</div>` : ''}
     </div>
     <div class="card"><h3>Objeciones que más salen (30 días)</h3>
       ${d.objections.length ? d.objections.map(x => `<div class="row between small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>${esc(x.objection)}</span><b>${x.c}</b></div>`).join('') : '<div class="sub">Sin datos todavía</div>'}
@@ -699,6 +700,12 @@ async function viewEmpresa() {
       <pre>${esc(x.details)}</pre>
       <div class="row" style="gap:8px"><button class="btn sm primary" data-done="${x.id}">Hecho</button><a class="btn sm ghost" href="https://www.notion.so/${x.id.replace(/-/g, '')}" target="_blank" rel="noopener">Abrir en Notion</a><button class="btn sm ghost" data-cp="${esc(x.details)}">Copiar</button></div>
     </div>`).join('') : '<div class="empty">Bandeja vacía ✨</div>'}</div>`;
+  const rb = $('#releaseBtn');
+  if (rb) rb.onclick = async () => {
+    rb.disabled = true; rb.textContent = 'Verificando…';
+    try { const r = await api('release', {}); toast(`${r.released} leads listos para llamar${r.skipped ? ` · ${r.skipped} en No Contactar` : ''}`); viewEmpresa(); }
+    catch (e) { toast(e.message, true); rb.disabled = false; }
+  };
   $$('[data-done]').forEach(b => b.onclick = async () => { b.disabled = true; try { await api('inbox-done', { id: b.dataset.done }); b.closest('.inbox-item').remove(); toast('Hecho'); } catch (e) { toast(e.message, true); b.disabled = false; } });
   $$('[data-cp]').forEach(b => b.onclick = () => copy(b.dataset.cp));
   $$('[data-pay]').forEach(b => b.onclick = () => {

@@ -747,6 +747,34 @@ async function help(env, user, body) {
   return out({ answer: null, fallback: true });
 }
 
+
+// ---------------- release: the automatic part of the Spain compliance gate ----------------
+// Martin's decision (19 Dec 2026): public business phone from the Google listing + not in the Do Not Contact
+// register or marked Do Not Contact = Ready To Dial. No Lista Robinson check.
+async function release(env, user) {
+  if (user.role !== 'admin') return fail(403, 'Solo Martin');
+  const n = notion(env), now = madrid();
+  const digits = p => String(p || '').replace(/\D/g, '').slice(-9);
+  const dnc = new Set((await n.query(DS.dnc, { filter: f.check('Active'), max: 5000 })).map(p => digits(p.properties?.Phone?.phone_number)).filter(Boolean));
+  const cand = await n.query(DS.crm, {
+    filter: { and: [f.pipe('Needs Verification'), f.noDnc(), { property: 'Country', select: { equals: 'Spain' } },
+      { property: 'Phone', phone_number: { is_not_empty: true } }, { property: 'Source Link', url: { is_not_empty: true } }] },
+    max: 1000,
+  });
+  let released = 0, skipped = 0;
+  for (const p of cand) {
+    const l = toLead(p);
+    if (dnc.has(digits(l.phone))) { skipped++; continue; }
+    await n.updatePage(l.id, {
+      'Pipeline': put.select('Ready To Dial'),
+      'Next Action': put.text('Llamar'),
+      'Notes': withNote(l.notes, noteLine(user, `Verificación automática ${now.date}: teléfono público de su ficha de Google, contacto profesional, no está en el registro No Contactar. Sin consulta a Lista Robinson.`)),
+    });
+    released++;
+  }
+  return out({ ok: true, released, skipped });
+}
+
 // ---------------- router ----------------
 export async function handleApi(req, env, user, path) {
   const url = new URL(req.url);
@@ -787,6 +815,7 @@ export async function handleApi(req, env, user, path) {
       return out({ ok: true });
     }
     case 'POST help': return help(env, user, body);
+    case 'POST release': return release(env, user);
     case 'POST escalate': {
       const lead = body.id ? await getLead(env, body.id) : null;
       if (lead && !canTouch(user, lead)) return fail(403, 'No es tu lead');
