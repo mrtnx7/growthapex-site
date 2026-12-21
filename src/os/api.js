@@ -919,7 +919,7 @@ ${k.guion.slice(0, 9000)}
 
 Responde SOLO con un JSON válido, sin texto alrededor, con esta forma:
 {"score": número 0-100, "resumen": "1-2 frases", "bien": ["2-3 cosas concretas que hizo bien"], "mejorar": [{"momento": "qué paso del guion", "dijo": "lo que dijo (cita corta o resumen)", "mejor": "la frase exacta que debería decir"}], "ejercicio": "un ejercicio concreto de 5 minutos para mañana"}
-Pon 2 a 4 elementos en "mejorar", los que más ventas le están costando primero. Todo en español de España.`;
+Pon 2 a 4 elementos en "mejorar", los que más ventas le están costando primero. En "mejor" escribe la frase exacta que tendría que decir, entre comillas, y si el guion o la biblioteca de objeciones tienen una frase para ese momento, úsala tal cual. En "dijo" cita sus palabras de verdad, no describas lo que faltó. Todo en español de España.`;
 }
 function parseJSON(t) {
   if (!t) return null;
