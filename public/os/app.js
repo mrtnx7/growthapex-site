@@ -416,7 +416,7 @@ function openClose(lead) {
     <div class="field"><label>Alta (${isEs ? 'sin IVA' : 'no VAT'})</label><input id="price" inputmode="numeric" value="${one}"></div>
     <div class="label">Cuota (69 ${cur}/mes)</div>
     <div class="seg" id="plan"><button type="button" data-v="monthly" class="on">Mensual</button><button type="button" data-v="6">6 meses</button><button type="button" data-v="12">12 meses</button></div>
-    <div class="sub" id="planNote">Ofrece primero la mensual. Los planes de 6 y 12 meses están pendientes de que Martin los confirme.</div>
+    <div class="sub" id="planNote">Ofrece primero la mensual. Si quieren pagar por adelantado: 6 meses (414 € + IVA) y disfrutan 7, o 12 meses (828 € + IVA) y disfrutan 15. Nunca es un descuento: son meses de regalo.</div>
     <label class="check" id="giftBox"><input type="checkbox" id="gift" checked><span>Firma hoy: el primer mes es un regalo<br><span class="small muted">Solo plan mensual y solo hoy. Nunca lo llames descuento.</span></span></label>
     <div class="label">Datos para la factura</div>
     <div class="field"><label>Nombre completo de quien decide</label><input id="owner" value="${esc(lead.owner)}"></div>
@@ -457,7 +457,7 @@ function openClose(lead) {
 function afterClose(l, b, missing, cur, isEs) {
   const scope = b.pages === 'multi' ? 'web de varias páginas' : 'web de una página';
   const iva = isEs ? ' + IVA' : '';
-  const planTxt = b.plan === 'monthly' ? `69 ${cur}${iva} al mes con todo incluido (hasta 5 cambios al mes), sin permanencia${b.sameDay ? ' (el primer mes, de regalo por decidirlo hoy)' : ''}` : `plan de ${b.plan} meses por adelantado`;
+  const planTxt = b.plan === 'monthly' ? `69 ${cur}${iva} al mes con todo incluido (hasta 5 cambios al mes), sin permanencia${b.sameDay ? ' (el primer mes, de regalo por decidirlo hoy)' : ''}` : (b.plan === '12' ? `12 meses de cuota por adelantado (${69 * 12} ${cur}${iva}) y disfrutáis 15` : `6 meses de cuota por adelantado (${69 * 6} ${cur}${iva}) y disfrutáis 7`);
   const msg = `Genial, ${firstName(b.ownerName) || '[nombre]'}. Resumen: ${scope} para ${l.company}, ${b.price} ${cur}${iva} de alta en un solo pago y ${planTxt}. Os mandamos el acuerdo para firmar. En cuanto esté firmado y entre el pago, hacemos una llamada corta para dejarla a vuestro gusto y la publicamos ese mismo día.\n\nPago: ${b.price} ${cur}${iva}${isEs ? ` (${(b.price * 1.21).toFixed(2).replace('.', ',')} € con IVA)` : ''}\nTitular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nConcepto: ${l.company} Web — Alta\n\nEquipo GrowthApex`;
   const num = l.whatsapp || l.phone;
   openSheet(`<h3>Venta enviada a Martin ✅</h3>
@@ -925,7 +925,7 @@ async function viewEmpresa() {
       }).join('')}</table>` : ''}
       <div class="label">Cuotas (próximos 14 días y atrasadas)</div>
       ${dues.length ? `<table class="t">${dues.map(x => `<tr class="${x.overdue ? 'over' : ''}"><td><b>${esc(x.company)}</b><div class="sub">${x.overdue ? 'Atrasada · ' : ''}${new Date(x.due + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</div></td><td>${eur(x.amount)}</td><td class="right"><button class="btn sm" data-fee="${esc(x.key)}">Cobrada</button></td></tr>`).join('')}</table>` : '<div class="sub">Nada pendiente ✨</div>'}
-      <div class="sub" style="margin-top:6px">Las cuotas vencen el día del mes en que se publicó la web (los planes de 6 y 12 meses, cada 6 y 12). Marca “Cobrada” cuando entre.</div>
+      <div class="sub" style="margin-top:6px">Las cuotas vencen el día del mes en que se publicó la web (los planes de 6 y 12 meses, cada 7 y 15 meses, que es lo que cubren). Marca “Cobrada” cuando entre.</div>
     </div>
     <div class="card"><h3>Valor de cada cliente (LTV)</h3>
       <div class="kpis"><div class="kpi"><b>${eur(d.ltv.avg)}</b><span>LTV medio</span></div><div class="kpi"><b>${eur(d.ltv.total)}</b><span>LTV total</span></div></div>

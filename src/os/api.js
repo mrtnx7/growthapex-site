@@ -422,7 +422,7 @@ async function close(env, user, body) {
   const fields = [['Razón social o nombre', d.legal], ['NIF, CIF o DNI', d.tax], ['Dirección fiscal', d.address],
     ['Correo para facturas', d.invoiceEmail], ['Teléfono y persona de contacto', d.contact], ['Dominio', d.domain]];
   const missing = fields.filter(([, v]) => !v).map(([k]) => k);
-  const planText = { Monthly: 'mensual', '6 months': '6 meses por adelantado', '12 months': '12 meses por adelantado' }[plan];
+  const planText = { Monthly: 'mensual', '6 months': '6 meses por adelantado (paga 6, disfruta 7)', '12 months': '12 meses por adelantado (paga 12, disfruta 15)' }[plan];
   const details = [
     `Negocio: ${lead.company}${lead.location ? ' (' + lead.location + ')' : ''}`,
     `Quién decide: ${d.owner || lead.owner || '—'}`,
@@ -692,7 +692,7 @@ async function company(env, user) {
   const ltvOf = d => {
     const setup = d.depositPaid ? ((d.balancePaid ? d.price : d.depositAmount) || 0) : 0;
     const fee = d.monthlyFee || 69, m = monthsLive(d);
-    const billed = d.plan === '12 months' ? Math.ceil(m / 12) * 9 : d.plan === '6 months' ? Math.ceil(m / 6) * 5 : Math.max(0, m - (d.sameDay ? 1 : 0));
+    const billed = d.plan === '12 months' ? Math.ceil(m / 15) * 12 : d.plan === '6 months' ? Math.ceil(m / 7) * 6 : Math.max(0, m - (d.sameDay ? 1 : 0));
     return setup + billed * fee;
   };
   const ltv = deals.map(d => ({ id: d.id, company: d.company, rep: d.rep, ltv: ltvOf(d), months: monthsLive(d), cancelled: d.cancelled })).sort((a, b) => b.ltv - a.ltv);
@@ -726,8 +726,9 @@ async function feeDues(env, active, now) {
   const paid = new Set((await s.q(`SELECT key FROM meta WHERE key LIKE 'fee:%'`)).map(r => r.key));
   for (const d of active) {
     if (!d.liveDate) continue;
-    const step = d.plan === '12 months' ? 12 : d.plan === '6 months' ? 6 : 1;
-    const amount = (d.monthlyFee || 69) * (step === 12 ? 9 : step === 6 ? 5 : 1);
+    // Prepaid plans: pay 12 and get 15 months, pay 6 and get 7. The next charge comes when the covered months run out.
+    const step = d.plan === '12 months' ? 15 : d.plan === '6 months' ? 7 : 1;
+    const amount = (d.monthlyFee || 69) * (step === 15 ? 12 : step === 7 ? 6 : 1);
     for (let k = (step === 1 && d.sameDay) ? 1 : 0; k < 60; k++) {
       const due = addMonths(d.liveDate, k * step);
       if (due > horizon) break;
