@@ -861,10 +861,12 @@ async function aiText(env, messages, opts = {}) {
   if (!env.AI) return null;
   for (const model of COACH_MODEL) {
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: opts.max || 400, temperature: opts.temp ?? 0.7 });
-      const t = String(r?.response ?? r?.result?.response ?? '').trim();
+      const r = await env.AI.run(model, { messages, max_tokens: opts.max || 400, temperature: opts.temp ?? 0.7, ...(opts.json ? { response_format: { type: 'json_object' } } : {}) });
+      const raw = r?.response ?? r?.result?.response ?? '';
+      const t = (typeof raw === 'string' ? raw : JSON.stringify(raw)).trim();
+      if (opts.debug) opts.debug.push(model + ': ' + t.slice(0, 300));
       if (t) return t;
-    } catch (e) { console.error('coach model', model, e.message); }
+    } catch (e) { console.error('coach model', model, e.message); if (opts.debug) opts.debug.push(model + ' error: ' + e.message); }
   }
   return null;
 }
@@ -926,9 +928,11 @@ function parseJSON(t) {
 }
 async function coachEvaluate(env, user, kind, scenario, transcript, lang) {
   const k = await helpKnowledge(env);
-  const raw = await aiText(env, [{ role: 'system', content: coachRubric(k, lang) }, { role: 'user', content: `${kind === 'practice' ? 'Ensayo con cliente simulado' : 'Llamada real'}${scenario ? ' (' + scenario + ')' : ''}. Transcripción:\n\n${transcript}` }], { max: 900, temp: 0.2 });
-  const r = parseJSON(raw);
-  if (!r) return null;
+  const debug = [];
+  const msgs = [{ role: 'system', content: coachRubric(k, lang) }, { role: 'user', content: `${kind === 'practice' ? 'Ensayo con cliente simulado' : 'Llamada real'}${scenario ? ' (' + scenario + ')' : ''}. Transcripción:\n\n${transcript}` }];
+  let r = parseJSON(await aiText(env, msgs, { max: 1200, temp: 0.2, json: true, debug }));
+  if (!r) r = parseJSON(await aiText(env, msgs, { max: 1200, temp: 0.2, debug }));
+  if (!r) { console.error('coach eval failed', debug.join(' | ')); if (user.role === 'admin') coachEvaluate.lastDebug = debug.join(' | '); return null; }
   r.score = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0)));
   await store(env).q('INSERT INTO coach (ts, rep, kind, scenario, score, result, transcript) VALUES (?, ?, ?, ?, ?, ?, ?)',
     [Date.now(), user.name, kind, scenario || '', r.score, JSON.stringify(r), transcript.slice(0, 20000)]);
@@ -941,7 +945,7 @@ async function coachScore(env, user, body) {
   if (!(await coachLimit(env, user, 'eval', 40))) return fail(429, 'Por hoy ya has pedido muchas notas');
   const transcript = msgs.map(m => `${m.role === 'user' ? 'COMERCIAL' : 'CLIENTE'}: ${m.content}`).join('\n');
   const r = await coachEvaluate(env, user, 'practice', sc?.t, transcript, sc?.lang);
-  return r ? out({ result: r }) : fail(503, 'El coach no está disponible ahora mismo. Prueba en un minuto.');
+  return r ? out({ result: r }) : fail(503, 'El coach no está disponible ahora mismo. Prueba en un minuto.' + (user.role === 'admin' && coachEvaluate.lastDebug ? ' [' + coachEvaluate.lastDebug.slice(0, 600) + ']' : ''));
 }
 async function coachReview(env, user, body) {
   if (!(await coachLimit(env, user, 'eval', 40))) return fail(429, 'Por hoy ya has pedido muchas revisiones');
