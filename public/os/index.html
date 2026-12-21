@@ -1,32 +1,46 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#040607">
+<meta name="theme-color" content="#f5f6f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GA OS">
 <title>GrowthApex OS</title>
-<link rel="stylesheet" href="/os/app.css">
+<script>try{var t=localStorage.getItem('os.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/os/app.css?v=3">
 </head>
 <body>
+<aside class="side">
+  <a class="logo" href="/os/"><svg viewBox="290 350 660 440" aria-hidden="true"><path d="M700 360L660 441L505 441A123 125.5 0 0 0 505 692L560 692L521 608L457 608L457 527L575 527L693 775L505 775A205 207.5 0 0 1 505 360Z"/><path d="M740 362L938 779L846 779L740 560L683 676L636 577Z"/></svg>GrowthApex <small>OS</small></a>
+  <nav class="tabs" id="sideTabs"></nav>
+  <div class="grow"></div>
+  <div class="side-foot">
+    <button class="btn ghost sm" id="sideSearch"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Buscar negocio</button>
+    <button class="btn ghost sm" id="sideHelp">❓ Ayuda y tutorial</button>
+    <button class="btn ghost sm theme-btn" id="sideTheme"></button>
+    <div class="side-who" id="sideWho"></div>
+  </div>
+</aside>
 <header class="top">
-  <div class="brand"><span class="dot"></span>GrowthApex <b>OS</b></div>
+  <a class="logo" href="/os/"><svg viewBox="290 350 660 440" aria-hidden="true"><path d="M700 360L660 441L505 441A123 125.5 0 0 0 505 692L560 692L521 608L457 608L457 527L575 527L693 775L505 775A205 207.5 0 0 1 505 360Z"/><path d="M740 362L938 779L846 779L740 560L683 676L636 577Z"/></svg>GrowthApex <small>OS</small></a>
   <div class="top-r">
+    <button class="icon" id="themeBtn" aria-label="Cambiar tema"></button>
     <button class="icon" id="helpBtn" aria-label="Ayuda">?</button>
     <button class="icon" id="searchBtn" aria-label="Buscar un negocio">
-      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <span class="who" id="who"></span>
   </div>
 </header>
 <main id="app"><div class="loading">Cargando…</div></main>
 <nav class="tabs" id="tabs"></nav>
+<button class="ava-fab" id="avaBtn" aria-label="Pregúntale a Ava" hidden>🤖</button>
+<div class="ava-panel" id="avaPanel" hidden></div>
 <div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="tour" id="tour" hidden><div class="tour-hole" id="tourHole"></div><div class="tour-card" id="tourCard"></div></div>
-<script src="/os/guion.js"></script>
-<script src="/os/app.js"></script>
+<script src="/os/guion.js?v=3"></script>
+<script src="/os/app.js?v=3"></script>
 </body>
 </html>

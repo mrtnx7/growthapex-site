@@ -10,8 +10,8 @@ window.GUION = [
       { h: '5. El regalo y el permiso', t: '“Por eso te llamo: os hemos preparado ya una web con vuestros servicios, horarios y reseñas, para que la veáis sin ningún compromiso. ¿Te la paso por WhatsApp a este número y le echas un vistazo?”', tip: 'Si es un fijo: “¿A qué móvil te la mando para que la veas?”. Si aún no hay demo: “Si te parece, te la preparamos hoy mismo y te la mandamos.” Nunca digas que está hecha si no lo está.' },
       { h: '6. Que la vea ya', t: '“Te la acabo de mandar. ¿La puedes abrir mientras hablamos? Son 20 segundos.”', tip: 'Si está con un cliente: “Sin problema. ¿Te llamo en 10 minutos, cuando la hayas visto?” Cerrad la hora exacta.' },
       { h: '7. Su reacción', t: '“¿Qué te parece? … ¿Qué cambiarías para que sea 100 % vuestra?”', tip: 'Cada cambio que diga es una señal de compra. Apúntalo: va al onboarding.' },
-      { h: '8. Precio (claro, sin pedir perdón)', t: '“Te lo digo claro: la web se queda así, con los cambios que me has dicho, con vuestro dominio .es y publicada en 48 horas. Son 500 euros más IVA de alta, la mitad ahora y la otra mitad cuando la apruebes, y 69 euros más IVA al mes con todo incluido: dominio, alojamiento y cualquier cambio pequeño. Y sin permanencia.”' },
-      { h: '9. Pide la decisión y calla', t: '“¿La dejamos en marcha? Te mando ahora el acuerdo y el enlace para la primera mitad, y en 48 horas la tenéis publicada.”', tip: 'No digas nada más hasta que conteste. Si firma hoy: “Si lo dejáis firmado hoy, el primer mes corre de nuestra cuenta.” Es un regalo, nunca un descuento.' },
+      { h: '8. Precio (claro, sin pedir perdón)', t: '“Te lo digo claro: la web se queda así, con los cambios que me has dicho, con vuestro dominio .es. Son 500 euros más IVA, en un solo pago. En cuanto entra, hacemos una llamada contigo, ajustamos lo que quieras y la publicamos ese mismo día. Después, 69 euros más IVA al mes con todo incluido: dominio, alojamiento y hasta 5 cambios al mes en lo que ya tiene la web, como precios, fotos u horarios. Y sin permanencia.”' },
+      { h: '9. Pide la decisión y calla', t: '“¿La dejamos en marcha? Te mando ahora el acuerdo y los datos de pago, y en cuanto entre hacemos la llamada y la publicamos ese mismo día.”', tip: 'No digas nada más hasta que conteste. Si firma hoy: “Si lo dejáis firmado hoy, el primer mes corre de nuestra cuenta.” Es un regalo, nunca un descuento.' },
       { h: '9b. Tras el sí: la versión completa', t: '“Genial. Antes de mandarte el acuerdo, te enseño una cosa en 20 segundos. Esta es la versión completa: una página para cada servicio, páginas pensadas para que os encuentre la gente de [ciudad] y alrededores, y reservas directas desde la web. Son 1.000 € más IVA en lugar de 500, y la cuota es la misma. ¿Os quedáis con la sencilla o vais a por la completa?”', tip: 'Solo después del sí a la de 500. Una vez. Si dice que no: “Perfecto, la sencilla es ideal para empezar y se puede ampliar cuando queráis.” Ejemplo de varias páginas: growthapex.ai. Objetivo: 3 de cada 10.' },
       { h: '10. Despedida (sí o no)', t: '“Perfecto. ¿Y tu nombre, perdona? … Encantado, [nombre]. ¿Te parece si de vez en cuando te escribimos por correo con novedades? … Genial, ¿a qué correo?”', tip: 'Marca el permiso de correo solo si dice que sí.' },
     ],
@@ -50,6 +50,16 @@ window.GUION = [
     ],
   },
   {
+    id: 'porque', title: 'Por qué necesitan una web (aunque crean que no)', items: [
+      { h: 'Los clientes nuevos no te conocen', t: '“Instagram está genial para quien ya os sigue. Pero alguien nuevo busca en Google, compara tres sitios en diez segundos y elige el que más confianza le da.”' },
+      { h: 'Sin web, pierdes a los que comparan', t: '“Quien compara y ve a otro con web y a vosotros sin ella, llama al otro. Ni siquiera os enteráis de que lo habéis perdido.”' },
+      { h: 'La web trabaja cuando tú no', t: '“A las once de la noche, un domingo o mientras estás con un cliente, la web responde por ti: precios, horarios, dónde estáis y un botón para reservar por WhatsApp.”' },
+      { h: 'Menos llamadas para preguntar', t: '“Menos ‘¿cuánto cuesta un corte?’ y más llamadas de gente que ya ha decidido venir.”' },
+      { h: 'Tus reseñas se ven', t: '“Tenéis [reseñas] reseñas con un [nota]. Eso vale oro, pero solo si quien os busca lo ve antes de elegir.”' },
+      { h: 'Lo tuyo es tuyo', t: '“Booksy, Treatwell o Instagram no son vuestros: pueden cambiar las normas, cobraros más o cerraros la cuenta. Vuestro dominio es vuestro.”' },
+    ],
+  },
+  {
     id: 'objeciones', title: 'Objeciones', items: [
       { h: 'Los cuatro movimientos', t: 'Dar la razón → preguntar qué hay detrás → responder en una o dos frases → volver a pedir el siguiente paso. Nunca discutas, nunca hagas descuentos, y no trates la misma objeción más de dos veces.' },
       { h: '“Estamos muy liados”', t: '“Lo entiendo. Por eso la hemos hecho ya nosotros. Lo único que os toca es un formulario de 30 minutos como mucho, y del resto nos encargamos. ¿Le echas un vistazo en 20 segundos?”' },
@@ -64,7 +74,7 @@ window.GUION = [
       { h: '“Mi sobrino me la hace”', t: '“¡Genial! Si os la hace él, perfecto. Esta ya está hecha y en 48 horas estaría publicada, por si os sirve de referencia. ¿La veis?”' },
       { h: '“Lo tengo que pensar”', t: '“Claro. ¿Qué es lo que te hace dudar: el diseño, el precio, lo que incluye o si os va a servir?”', tip: 'Responde a eso y fija una hora para volver a llamar.' },
       { h: '“Lo tengo que hablar con mi socio”', t: '“Normal. ¿Qué crees que le va a preocupar a él? … ¿Y si le reenvías el vídeo y hablamos los tres mañana a las [hora]?”' },
-      { h: '“No me fío de estas cosas”', t: '“Te entiendo, hay mucho cuento. Por eso la ves primero, pagas la mitad para empezar y la otra mitad solo cuando la apruebes.”' },
+      { h: '“No me fío de estas cosas”', t: '“Te entiendo, hay mucho cuento. Por eso ya la has visto antes de pagar nada: no compras una promesa, compras esta web. Y los cambios los hacemos contigo en una llamada, en directo, y ese mismo día está publicada.”' },
       { h: '“No me interesa”', t: '“Sin problema. Antes de colgar, ¿es por el momento, por la web en sí, o porque no es prioridad?”', tip: 'Apunta el motivo. Si repite el no, das las gracias y despides.' },
       { h: '“No me llaméis más”', t: '“Perfecto, lo apunto ahora mismo. Disculpa la molestia y que vaya muy bien.”', tip: 'Sin tratar la objeción. Marca “No me llaméis más” en la app antes de la siguiente llamada.' },
     ],
@@ -78,17 +88,16 @@ window.GUION = [
   },
   {
     id: 'cobro', title: 'Cierre, cobro y datos de factura', items: [
-      { h: 'Tras un sí (WhatsApp)', t: 'Genial, [nombre]. Resumen: [alcance], publicada en 48 h desde que tengamos el formulario, 500 € + IVA de alta (la mitad ahora y la mitad al aprobarla) y 69 € + IVA al mes con todo incluido, sin permanencia. Os mandamos el acuerdo para firmar. En cuanto esté firmado y recibido el primer pago, os mandamos el formulario y empezamos.', copy: true },
-      { h: 'Datos de pago', t: 'Titular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nBanco: Caixa Petrer\nConcepto: [Negocio] Web — Primer pago', copy: true, tip: 'Comprueba con Martin que el dinero ha entrado, no solo que “lo han mandado”.' },
+      { h: 'Tras un sí (WhatsApp)', t: 'Genial, [nombre]. Resumen: [alcance], 500 € + IVA de alta en un solo pago y 69 € + IVA al mes con todo incluido (hasta 5 cambios al mes), sin permanencia. Os mandamos el acuerdo para firmar. En cuanto esté firmado y entre el pago, hacemos una llamada corta para dejarla a vuestro gusto y la publicamos ese mismo día.', copy: true },
+      { h: 'Datos de pago', t: 'Titular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nBanco: Caixa Petrer\nConcepto: [Negocio] Web — Alta', copy: true, tip: 'Comprueba con Martin que el dinero ha entrado, no solo que “lo han mandado”.' },
       { h: 'Datos para la factura (los pide la app al cerrar)', t: 'Razón social o nombre · NIF, CIF o DNI · dirección fiscal completa · correo para facturas · teléfono y persona de contacto · lo contratado · dominio que quieren.' },
     ],
   },
   {
     id: 'fulfillment', title: 'Mensajes después de la firma', items: [
-      { h: 'Primer pago recibido', t: 'Primer pago recibido ✅ Aquí tenéis el formulario: [enlace]. En cuanto lo tengáis relleno, empieza el plazo de 48 horas. No pongáis contraseñas; los accesos los coordinamos aparte.', copy: true },
-      { h: 'Enlace de revisión', t: 'Primera versión lista: [enlace]. Míradla en el móvil y en el ordenador y mandadnos una sola lista con todos los cambios antes de [fecha]. Incluye una ronda de revisión.', copy: true },
-      { h: 'Aprobación y segundo pago', t: 'Cambios hechos ✅ En cuanto nos confirméis que está aprobada y entre el segundo pago ([importe]), la publicamos en vuestro dominio.', copy: true },
-      { h: 'Web publicada', t: 'Web publicada ✅ [enlace]. Gracias por confiar en GrowthApex. Os escribimos dentro de una semana para ver que está funcionando como queremos.', copy: true },
+      { h: 'Pago recibido', t: 'Pago recibido ✅ ¡Gracias! ¿Os viene bien hacer ahora la llamada para dejar la web a vuestro gusto? Son 15–20 minutos. Tened a mano el logo, fotos y los precios actualizados. Si preferís mandarlo por escrito, aquí tenéis el formulario: [enlace]. No pongáis contraseñas; los accesos los coordinamos aparte.', copy: true },
+      { h: 'Llamada de ajustes', t: '“Te enseño la web, me dices qué cambiamos, lo dejamos hecho y hoy mismo está publicada.” Repasadla en su móvil sección por sección y pregunta: “¿Qué es lo que más os preguntan los clientes por teléfono?”' },
+      { h: 'Web publicada', t: 'Web publicada ✅ [enlace]. Gracias por confiar en GrowthApex. Cualquier cambio de precios, fotos u horarios, nos mandáis un WhatsApp (tenéis hasta 5 al mes incluidos). Os escribimos dentro de una semana para ver que está funcionando como queremos.', copy: true },
       { h: 'Día 7', t: 'Hola, [nombre]. La web ya lleva una semana. ¿Cómo están entrando las llamadas y las reservas? Si estáis contentos, nos ayudaría muchísimo una reseña en Google: [enlace]. Y si conocéis a algún negocio que necesite una web, por cada uno que se dé de alta os regalamos un mes.', copy: true },
       { h: 'Día 30 (llamada)', t: '“¿Cómo está yendo la web? ¿Qué es lo que más os cuesta ahora mismo?” Apunta la respuesta.' },
     ],
@@ -96,9 +105,9 @@ window.GUION = [
   {
     id: 'faq', title: 'Lo que preguntan los clientes', items: [
       { h: '“¿De dónde habéis sacado mis datos?”', t: '“De vuestra ficha pública de Google: nombre, servicios, horarios y reseñas. Nada más.”' },
-      { h: '“¿Y si no me gusta?”', t: '“Entonces no pasa nada. La ves primero, y la segunda mitad solo se paga cuando la apruebas.”' },
-      { h: '“¿Cuánto tardáis?”', t: '“48 horas desde que tenemos vuestro formulario y el primer pago.”' },
-      { h: '“¿Puedo cambiar cosas luego?”', t: '“Sí. Los cambios pequeños (precios, horarios, fotos) van incluidos en la cuota. Nos mandáis un WhatsApp.”' },
+      { h: '“¿Y si no me gusta?”', t: '“Entonces no pasa nada: la ves antes de pagar nada. Si no os convence, no la contratáis.”' },
+      { h: '“¿Cuánto tardáis?”', t: '“En cuanto entra el pago hacemos una llamada para dejarla a vuestro gusto y normalmente queda publicada ese mismo día. Como mucho, 48 horas.”' },
+      { h: '“¿Puedo cambiar cosas luego?”', t: '“Sí. Con la cuota tenéis hasta 5 cambios al mes en lo que ya tiene la web: precios, fotos, horarios, servicios o textos. Nos mandáis un WhatsApp y en 48 horas está. Si queréis algo nuevo, como otra página o reservas, os lo presupuestamos.”' },
       { h: '“¿El dominio es mío?”', t: '“Sí. Lo registramos a vuestro nombre y nosotros lo gestionamos. Si algún día os vais, os damos el código para llevároslo.”' },
       { h: '“¿Puedo darme de baja?”', t: '“Cuando quieras, la cuota no tiene permanencia. Lo único que no se devuelve es el alta.”' },
       { h: '“¿El precio lleva IVA?”', t: '“No, el IVA va aparte: 500 € más IVA de alta y 69 € más IVA al mes.”' },
@@ -113,17 +122,24 @@ window.GUION = [
   },
   {
     id: 'chuleta', title: 'Chuleta', items: [
-      { h: 'Oferta', t: 'Web en 48 h; 500 € una página o ~1.000 € varias, más IVA, 50/50; 69 € + IVA al mes todo incluido, sin permanencia; primer mes de regalo si firman hoy.' },
-      { h: 'Embudo España', t: 'Llamada → WhatsApp tras el sí → que la abra ya → precio → pedir → contrato el mismo día.' },
-      { h: 'Siempre', t: 'Tu nombre, GrowthApex, llamada comercial y frase de baja · siguiente paso con fecha · responder en menos de 5 minutos.' },
+      { h: 'Oferta', t: '500 € una página o ~1.000 € varias, más IVA, todo al firmar; publicada el mismo día del pago (48 h como mucho); 69 € + IVA al mes todo incluido con hasta 5 cambios al mes, sin permanencia; primer mes de regalo si firman hoy.' },
+      { h: 'Embudo España', t: 'Llamada → WhatsApp tras el sí → que la abra ya → precio → pedir → contrato y pago el mismo día → llamada de ajustes → publicada.' },
+      { h: 'Siempre', t: 'Tu nombre, GrowthApex, llamada comercial y frase de baja · siguiente paso con fecha · responder en menos de 1 minuto.' },
       { h: 'Nunca', t: 'Descuentos · prometer resultados o posiciones en Google · usar el nombre de Martin · correos o WhatsApps sin permiso en España.' },
       { h: 'Horarios', t: 'Peluquerías: 10:00–12:30 o primera hora de la tarde · muchas cierran los lunes: ese día, oficios · nada de 14:00 a 16:30 · nunca antes de las 9:00 ni después de las 21:00 · hasta el 5 de enero, oficios (las peluquerías están a tope).' },
     ],
   },
   {
     id: 'ukus', title: 'Reino Unido y EE. UU. (en inglés)', items: [
-      { h: 'Call after the email', t: '“Hey [Nombre del dueño], it’s [tu nombre] from GrowthApex, I sent you an email yesterday about the website we built for [Negocio].” (pause) “It’s a sales call and a quick one, so if you’d rather I didn’t call again, just say and I’ll note it. Is there a particular reason you don’t have a website right now?”' },
-      { h: 'Price', t: '“So it stays like this with the changes you mentioned, on your own domain, live within 48 hours. It’s 1,000 to set up, half now and half when you approve it, and 69 a month that covers hosting, the domain and small changes. Cancel anytime. Want us to get it live?”', tip: 'UK/US prices are in £/$ and carry no VAT.' },
+      { h: 'Antes de llamar', t: 'Primero va el correo con la demo (día 0). Llamas el día 1 o 2. Busca el nombre del dueño antes de marcar y habla despacio y tranquilo.', tip: 'Método del correo previo: nunca abras con “am I speaking with the owner?”.' },
+      { h: '1. Opening (just the name)', t: '“Hey [Nombre del dueño].”', tip: 'Y esperas. Suele contestar “Who’s this?”.' },
+      { h: '2. Mention the email, then shut up', t: '“[Nombre del dueño], it’s [tu nombre] from GrowthApex. I sent you an email yesterday or the day before, just calling to see if you got a chance to take a look at it.”', tip: 'Calla y deja que conteste.' },
+      { h: '3a. Hasn’t seen it', t: '“Oh, no worries. I hate calling out of the blue, that’s why I sent the email first. I just didn’t see a website on your Google listing, so we went ahead and built you one. Have you got 20 seconds to open it on your phone while we talk? I’ll text you the link right now.”' },
+      { h: '3b. Has seen it', t: '“Great, what did you think? What would you change to make it 100% yours?”' },
+      { h: 'Opt-out line (once, early on)', t: '“And look, it’s a quick sales call, so if you’d rather I didn’t call again, just say and I’ll note it.”' },
+      { h: 'Price', t: '“So it stays like this with the changes you mentioned, on your own domain. It’s [1,000] one-off to set up, paid when you sign. Once it’s in, we hop on a quick call, make your changes and it goes live that same day. Then [69] a month covers hosting, the domain and up to 5 small changes a month. Cancel anytime. Want us to get it live?”', tip: 'UK/US: precios en £/$, sin IVA.' },
+      { h: 'They replied to the email', t: '“Hey [Nombre del dueño], it’s [tu nombre] from GrowthApex, you just replied about the website, perfect timing. Have you got it open?”', tip: 'Llama en menos de 1 minuto desde que contestan.' },
+      { h: 'Follow-ups', t: 'Correos los días 3, 7, 14, 30, 60 y 90, y una llamada el día 30. Cada correo con su línea para darse de baja.' },
     ],
   },
 ];

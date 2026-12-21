@@ -4,11 +4,11 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const eur = n => (n === null || n === undefined || isNaN(n)) ? '—' : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+const eur = n => (n === null || n === undefined || isNaN(n)) ? '—' : new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }).format(Math.round(n)) + ' €';
 const pct = n => (n === null || n === undefined) ? '—' : Math.round(n * 100) + ' %';
 const app = $('#app');
 
-const S = { me: null, view: 'hoy', today: null, currentId: null, scope: 'mine', numTab: 'today', guionQ: '', guionLead: true, busy: false };
+const S = { me: null, view: 'hoy', today: null, currentId: null, scope: 'mine', numTab: 'today', numRep: '', pipeRep: '', pipeLane: '', pipeMkt: '', pipeQ: '', guionQ: '', guionLead: true, busy: false };
 
 // ---------------- api ----------------
 async function api(path, body) {
@@ -35,7 +35,7 @@ const CAT = {
 const STAGE = {
   'Ready To Dial': 'Por llamar', 'Called — No Answer': 'No contestó', 'Conversation': 'En conversación', 'Preview Booked': 'Demo agendada',
   'Preview Built': 'Demo hecha', 'Preview Held': 'Vio la demo', 'Offer Made': 'Oferta hecha', 'Agreement Sent': 'Acuerdo enviado',
-  'Deposit Paid': '1er pago', 'In Build': 'En construcción', 'Client Review': 'En revisión', 'Won — Paid': 'Publicada', 'Lost': 'Perdido', 'Do Not Contact': 'No contactar',
+  'Deposit Paid': 'Pagado', 'In Build': 'Ajustes', 'Client Review': 'En revisión', 'Won — Paid': 'Publicada', 'Lost': 'Perdido', 'Do Not Contact': 'No contactar',
 };
 function when(iso) {
   if (!iso) return '';
@@ -84,18 +84,38 @@ const ICONS = {
   guion: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="currentColor" stroke-width="2"/>',
   empresa: '<path d="M3 21V8l9-5 9 5v13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2"/>',
 };
-const LABEL = { hoy: 'Hoy', clientes: 'Clientes', numeros: 'Números', equipo: 'Equipo', guion: 'Guion', empresa: 'Empresa' };
-function renderTabs() {
-  const views = ['hoy', 'clientes', 'numeros', 'equipo', 'guion'].concat(S.me.user.role === 'admin' ? ['empresa'] : []);
-  $('#tabs').innerHTML = views.map(v => `<button data-v="${v}" class="${S.view === v ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[v]}</svg>${LABEL[v]}</button>`).join('');
+ICONS.pipeline = '<rect x="3" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="4" width="5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="4" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/>';
+const LABEL = { hoy: 'Hoy', pipeline: 'Pipeline', clientes: 'Clientes', numeros: 'Números', equipo: 'Equipo', guion: 'Guion', empresa: 'Empresa' };
+const isAdmin = () => S.me?.user?.role === 'admin';
+function views() {
+  return isAdmin() ? ['equipo', 'empresa', 'pipeline', 'clientes', 'numeros', 'hoy', 'guion'] : ['hoy', 'pipeline', 'clientes', 'numeros', 'equipo', 'guion'];
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
+function renderTabs() {
+  const html = views().map(v => `<button data-v="${v}" class="${S.view === v ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[v]}</svg>${isAdmin() && v === 'equipo' ? 'Inicio' : LABEL[v]}</button>`).join('');
+  $('#tabs').innerHTML = html; $('#sideTabs').innerHTML = html;
+}
+['#tabs', '#sideTabs'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); }));
 function go(v) {
   S.view = v; renderTabs(); window.scrollTo(0, 0);
-  app.className = v === 'empresa' ? 'wide' : '';
-  ({ hoy: viewHoy, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa, ayuda: viewAyuda })[v]();
+  ({ hoy: viewHoy, pipeline: viewPipeline, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa, ayuda: viewAyuda })[v]();
   try { localStorage.setItem('os.view', v); } catch {}
 }
+
+// theme: light by default, switch in the header / sidebar
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+  $('#sideTheme').textContent = dark ? '☀️  Modo claro' : '🌙  Modo oscuro';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#0a0c0d' : '#f5f6f7';
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('os.theme', t); } catch {}
+  paintTheme();
+}
+$('#themeBtn').onclick = toggleTheme; $('#sideTheme').onclick = toggleTheme;
+paintTheme();
 
 // ---------------- Hoy ----------------
 function queueList() {
@@ -126,26 +146,43 @@ async function viewHoy() {
   renderHoy();
 }
 
+function boardHtml(b) {
+  if (!b || !b.length) return '';
+  const me = S.me.user.name, medal = ['🥇', '🥈', '🥉'];
+  return `<h2>Clasificación de hoy</h2><div class="card board">
+    <div class="pl head"><span></span><span>Comercial</span><span class="n">Llam.</span><span class="n">Demos</span><span class="n">Ventas</span></div>
+    ${b.map((r, i) => `<div class="pl ${r.name === me ? 'me' : ''}"><span class="pos">${r.monthSigned || r.calls ? medal[i] || '' : ''}</span>
+      <span><b>${esc(r.name)}</b><div class="sub small">${r.monthYes} ${r.monthYes === 1 ? 'venta' : 'ventas'} · ${eur(r.monthSigned)} este mes</div></span>
+      <span class="n">${r.calls}</span><span class="n">${r.seen}</span><span class="n">${r.yes}</span></div>`).join('')}
+  </div>`;
+}
+
 function renderHoy() {
   const t = S.today, st = t.stats, lead = currentLead(), list = queueList();
   const target = t.target.calls;
-  const hi = `
-    <div class="row between"><div><h1>Hola, ${esc(S.me.user.name)} 👋</h1><div class="sub">${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
+  const head = `<div class="page-head"><div><div class="eyebrow">${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Hola, ${esc(S.me.user.name)} 👋</h1></div></div>`;
+  const side = `<div>
     <div class="stats">
       <div class="stat ${st.dials >= target ? 'ok' : ''}"><b>${st.dials}</b><span>llamadas / ${target}</span></div>
       <div class="stat"><b>${st.owner}</b><span>con el dueño</span></div>
       <div class="stat"><b>${st.demosSent}</b><span>demos</span></div>
       <div class="stat ${st.yes ? 'ok' : ''}"><b>${st.yes}</b><span>ventas</span></div>
     </div>
-    ${bar(st.dials, target)}
+    ${bar(st.dials, target, st.dials >= target ? 'g' : '')}
     ${t.banner ? `<div class="banner ${t.banner.kind}">${esc(t.banner.text)}</div>` : ''}
-    ${firstDays() ? `<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>¿Alguna duda con la app o el guion? Pregúntale a Ava.</span><button class="btn sm" id="askAva">Preguntar</button></div>` : ''}`;
+    ${boardHtml(t.board)}
+    <h2>Tu lista <span class="sub">(${list.length})</span></h2>
+    <div class="card queue">${list.slice(0, 40).map(l => `
+      <div class="item ${lead && l.id === lead.id ? 'cur' : ''}" data-id="${l.id}">
+        <div><div>${esc(l.company)}</div><div class="t">${esc(CAT[l.category] || '')}${l.location ? ' · ' + esc(l.location) : ''}${l.calls ? ' · ' + l.calls + ' llamadas' : ''}</div></div>
+        <div class="t right">${l._due ? '🔁 ' + esc(when(l.nextFollowUp)) : l._later ? esc(when(l.nextFollowUp)) : 'nuevo'}</div>
+      </div>`).join('') || '<div class="empty">Lista vacía</div>'}</div>
+  </div>`;
   if (!lead) {
-    setTimeout(() => { const aa = $('#askAva'); if (aa) aa.onclick = () => go('ayuda'); });
-    app.innerHTML = hi + `<div class="card empty">No te quedan llamadas para hoy 🎉<br><span class="small">Si es pronto, avisa a Martin para que verifique más leads.</span></div>`;
+    app.innerHTML = head + `<div class="split"><div><div class="card empty">No te quedan llamadas para hoy 🎉<br><span class="small">Si es pronto, avisa a Martin para que verifique más leads.</span></div></div>${side}</div>`;
     return;
   }
-  app.innerHTML = hi + leadCard(lead) + `
+  app.innerHTML = head + `<div class="split"><div>${leadCard(lead)}
     <div class="label">¿Cómo ha ido?</div>
     <div class="outcomes">
       <button class="btn" data-o="no_answer">📵 No contesta</button>
@@ -154,28 +191,22 @@ function renderHoy() {
       <button class="btn" data-o="callback">⏰ Llamar más tarde</button>
       <button class="btn" data-o="demo_sent">📲 Le mando la demo</button>
       <button class="btn" data-o="demo_seen">👀 Ha visto la demo</button>
-      <button class="btn full" data-o="offer">💬 Precio dicho: lo piensa</button>
-      <button class="btn green full" data-o="yes">🎉 ¡Sí! Cerrar venta</button>
+      <button class="btn" data-o="demo_booked">📅 Demo agendada</button>
+      <button class="btn" data-o="offer">💬 Precio dicho: lo piensa</button>
       <button class="btn" data-o="no">🙅 No, gracias</button>
+      <button class="btn green full" data-o="yes">🎉 ¡Sí! Cerrar venta</button>
       <button class="btn" data-o="bad">☎️ Número malo / cerrado</button>
-      <button class="btn danger full" data-o="dnc">⛔ No me llaméis más</button>
+      <button class="btn danger" data-o="dnc">⛔ No me llaméis más</button>
     </div>
     <div class="row wrap" style="gap:8px">
       <button class="btn ghost sm" data-o="msg_sent">✓ Solo he mandado un mensaje</button>
       <button class="btn ghost sm" id="escalate">🙋 Avisar a Martin</button>
       <button class="btn ghost sm" id="skip">Saltar →</button>
-    </div>
-    <h2>Tu lista <span class="sub">(${list.length})</span></h2>
-    <div class="card queue">${list.slice(0, 40).map(l => `
-      <div class="item ${l.id === lead.id ? 'cur' : ''}" data-id="${l.id}">
-        <div><div>${esc(l.company)}</div><div class="t">${esc(CAT[l.category] || '')}${l.location ? ' · ' + esc(l.location) : ''}${l.calls ? ' · ' + l.calls + ' llamadas' : ''}</div></div>
-        <div class="t right">${l._due ? '🔁 ' + esc(when(l.nextFollowUp)) : l._later ? esc(when(l.nextFollowUp)) : 'nuevo'}</div>
-      </div>`).join('')}</div>`;
+    </div></div>${side}</div>`;
   $$('.outcomes [data-o], [data-o="msg_sent"]').forEach(b => b.onclick = () => openOutcome(b.dataset.o, lead));
   $$('.queue .item').forEach(i => i.onclick = () => { S.currentId = i.dataset.id; renderHoy(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#skip').onclick = () => { const i = list.findIndex(l => l.id === lead.id); S.currentId = (list[i + 1] || list[0]).id; renderHoy(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('#escalate').onclick = () => escalate(lead);
-  const aa = $('#askAva'); if (aa) aa.onclick = () => go('ayuda');
   bindLeadCard(lead);
 }
 
@@ -199,7 +230,7 @@ function leadCard(l) {
     ${!l.demo ? `<div class="tip">Aún no tiene demo. No digas que está hecha: “Si te parece, te la preparamos hoy mismo y te la mandamos.”</div>` : ''}
     ${l.phone && !isMobileEs(l.phone) && !l.whatsapp ? `<div class="tip">Es un fijo: para la demo pide un móvil (“¿A qué móvil te la mando?”).</div>` : ''}
     <div class="actions">
-      ${l.phone ? `<a class="btn primary full" href="${telLink(l.phone)}">📞 Llamar ${esc(l.phone)}</a>` : '<div class="full tip">Sin teléfono en el CRM.</div>'}
+      ${l.phone ? `<a class="btn accent full" href="${telLink(l.phone)}">📞 Llamar ${esc(l.phone)}</a>` : '<div class="full tip">Sin teléfono en el CRM.</div>'}
       ${l.demo ? `<a class="btn" href="${esc(l.demo)}" target="_blank" rel="noopener">Ver demo</a><button class="btn" id="copyDemo">Copiar enlace</button>` : ''}
       ${l.whatsappOk && waPhone && !l.dnc ? `<a class="btn wa full" href="${waLink(waPhone, waTemplate(l))}" target="_blank" rel="noopener">WhatsApp (tiene permiso)</a>` : ''}
     </div>
@@ -269,6 +300,12 @@ function openOutcome(o, lead) {
       <div class="tip">Pregunta “¿Qué cambiarías para que sea 100 % vuestra?” y pasa al precio. Cada cambio es una señal de compra.</div>
       <div class="field"><label>Cambios que pide</label><textarea id="note" placeholder="Fotos nuevas, otro color, añadir precios…"></textarea></div>
       ${followPicker('m1030', false)}` },
+    demo_booked: { h: '📅 Demo agendada', body: `
+      <div class="tip">Interesado pero sin tiempo ahora: cerrad día y hora para enseñarle la web con calma. “¿Te va mejor el jueves a las 11 o a las 17?”</div>
+      <div class="field"><label>Nombre del dueño</label><input id="owner" value="${esc(lead.owner)}"></div>
+      <div class="field"><label>Día y hora de la llamada de demo</label><input type="datetime-local" id="when"></div>
+      <div class="field"><label>Nota (opcional)</label><input id="note" placeholder="Ej.: quiere verla con su socia"></div>
+      <div class="sub">Te saldrá en tu lista a esa hora. Confírmalo la tarde antes: “¿Te sigo guardando el hueco?”</div>` },
     offer: { h: 'Precio dicho: lo piensa', body: `
       <div class="tip">“Claro. ¿Qué es lo que te hace dudar: el diseño, el precio, lo que incluye o si os va a servir?” Y deja fecha y hora. Si encaja, la fecha límite: “Las demos las tenemos publicadas 7 días”.</div>
       <div class="field"><label>Su duda</label>${objSelect('obj', lead.objection)}<input id="objOther" hidden placeholder="Con sus palabras" style="margin-top:6px"></div>
@@ -277,8 +314,9 @@ function openOutcome(o, lead) {
       <div class="field" id="emailBox" hidden><label>Correo</label><input id="email" type="email" value="${esc(lead.email)}"></div>` },
     no: { h: 'No, gracias', body: `
       <div class="tip">Antes de colgar: “¿Es por el momento, por la web en sí, o porque no es prioridad?” Luego: “¿Te parece si de vez en cuando te escribimos por correo con novedades?”</div>
-      <div class="field"><label>Motivo</label><select id="reason"><option>Ahora no es el momento</option><option>Ya tiene a alguien</option><option>Precio</option><option>No le ve sentido</option><option>Otro</option></select></div>
-      <div class="field"><label>Con sus palabras (objeción)</label>${objSelect('obj', '')}<input id="objOther" hidden style="margin-top:6px"></div>
+      <div class="label">¿Por qué no? (un toque)</div>
+      <div class="seg" id="reasons">${['Precio', 'Ya tiene web', 'No tiene tiempo', 'Mal momento', 'No le ve sentido', 'Otro'].map(r => `<button type="button" data-r="${r}">${r}</button>`).join('')}</div>
+      <div class="field"><label>Con sus palabras (opcional)</label>${objSelect('obj', '')}<input id="objOther" hidden style="margin-top:6px"></div>
       <label class="check"><input type="checkbox" id="emailOk"><span>Acepta correos de vez en cuando</span></label>
       <div class="field" id="emailBox" hidden><label>Correo</label><input id="email" type="email" value="${esc(lead.email)}"></div>
       <div class="sub">La app programa el ciclo: WhatsApp día 2 (si dio permiso), correos días 7, 14 y 30 (si los aceptó), llamada día 30 y última el día 90.</div>` },
@@ -295,6 +333,7 @@ function openOutcome(o, lead) {
   openSheet(`<h3>${T.h}</h3><div class="sub">${esc(lead.company)}</div>${T.body}
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn ${o === 'dnc' ? 'danger' : 'primary'} grow" id="save">${o === 'dnc' ? 'Marcar No Contactar' : 'Guardar'}</button></div>`);
   bindFollow();
+  const rs = $('#reasons'); if (rs) rs.onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('button', rs).forEach(x => x.classList.remove('on')); b.classList.add('on'); };
   const obj = $('#obj'); if (obj) obj.onchange = () => { $('#objOther').hidden = obj.value !== '__otra'; };
   const em = $('#emailOk'); if (em) em.onchange = () => { $('#emailBox').hidden = !em.checked; };
   const wa = $('#wa'); if (wa) wa.onchange = () => { $('#waNumBox').hidden = !wa.checked; };
@@ -307,6 +346,8 @@ function openOutcome(o, lead) {
     if ($('#gk')) body.gatekeeper = fv('gk');
     if ($('#note')) body.note = fv('note');
     if ($('#reason')) body.reason = fv('reason');
+    if (rs) { const on = $('#reasons .on'); if (!on) return toast('Elige el motivo (un toque)', true); body.reason = on.dataset.r; }
+    if (o === 'demo_booked') { const v = fv('when'); if (!v) return toast('Pon el día y la hora', true); body.followUp = new Date(v).toISOString(); }
     if ($('#label')) body.label = fv('label');
     if ($('#fp')) body.followUp = followValue();
     if (em && em.checked) { body.emailOk = true; body.email = fv('email'); }
@@ -413,11 +454,10 @@ function openClose(lead) {
 }
 
 function afterClose(l, b, missing, cur, isEs) {
-  const half = Math.round(b.price / 2);
   const scope = b.pages === 'multi' ? 'web de varias páginas' : 'web de una página';
   const iva = isEs ? ' + IVA' : '';
-  const planTxt = b.plan === 'monthly' ? `69 ${cur}${iva} al mes con todo incluido, sin permanencia${b.sameDay ? ' (el primer mes, de regalo por decidirlo hoy)' : ''}` : `plan de ${b.plan} meses por adelantado`;
-  const msg = `Genial, ${firstName(b.ownerName) || '[nombre]'}. Resumen: ${scope} para ${l.company}, publicada en 48 h desde que tengamos el formulario, ${b.price} ${cur}${iva} de alta (la mitad ahora y la mitad al aprobarla) y ${planTxt}. Os mandamos el acuerdo para firmar. En cuanto esté firmado y recibido el primer pago, os mandamos el formulario y empezamos.\n\nPrimer pago: ${half} ${cur}${iva}${isEs ? ` (${(half * 1.21).toFixed(2).replace('.', ',')} € con IVA)` : ''}\nTitular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nConcepto: ${l.company} Web — Primer pago\n\nEquipo GrowthApex`;
+  const planTxt = b.plan === 'monthly' ? `69 ${cur}${iva} al mes con todo incluido (hasta 5 cambios al mes), sin permanencia${b.sameDay ? ' (el primer mes, de regalo por decidirlo hoy)' : ''}` : `plan de ${b.plan} meses por adelantado`;
+  const msg = `Genial, ${firstName(b.ownerName) || '[nombre]'}. Resumen: ${scope} para ${l.company}, ${b.price} ${cur}${iva} de alta en un solo pago y ${planTxt}. Os mandamos el acuerdo para firmar. En cuanto esté firmado y entre el pago, hacemos una llamada corta para dejarla a vuestro gusto y la publicamos ese mismo día.\n\nPago: ${b.price} ${cur}${iva}${isEs ? ` (${(b.price * 1.21).toFixed(2).replace('.', ',')} € con IVA)` : ''}\nTitular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nConcepto: ${l.company} Web — Alta\n\nEquipo GrowthApex`;
   const num = l.whatsapp || l.phone;
   openSheet(`<h3>Venta enviada a Martin ✅</h3>
     <div class="sub">Está en la bandeja “Para Martin” con los datos para el contrato y la factura.</div>
@@ -425,7 +465,7 @@ function afterClose(l, b, missing, cur, isEs) {
     <div class="label">Resumen para el cliente</div>
     <div class="msg">${esc(msg)}</div>
     <div class="row" style="gap:8px">${num ? `<a class="btn wa grow" href="${waLink(num, msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>` : ''}<button class="btn" id="cp">Copiar</button></div>
-    <div class="tip">Comprueba con Martin que el primer pago ha entrado y márcalo en Clientes. Sin primer pago no se empieza; sin el segundo no se publica.</div>
+    <div class="tip">Cuando Martin confirme que el pago ha entrado, márcalo en Clientes y haced la llamada de ajustes. Se publica ese mismo día.</div>
     <button class="btn ghost block" id="done">Seguir llamando</button>`);
   $('#cp').onclick = () => copy(msg);
   $('#done').onclick = closeSheet;
@@ -443,7 +483,7 @@ async function escalate(lead) {
 }
 
 // ---------------- search ----------------
-$('#searchBtn').onclick = () => {
+function openSearch() {
   openSheet(`<h3>Buscar un negocio</h3><div class="field"><input id="q" placeholder="Nombre o teléfono" autocomplete="off"></div><div id="res" class="queue"></div>`);
   const q = $('#q'); q.focus();
   let t;
@@ -463,21 +503,21 @@ $('#searchBtn').onclick = () => {
       } catch (e) { $('#res').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
     }, 300);
   };
-};
+}
+$('#searchBtn').onclick = openSearch; $('#sideSearch').onclick = openSearch;
 
 // ---------------- Clientes ----------------
-const STEPS = ['Acuerdo', '1er pago', 'Onboarding', 'Revisión', 'Publicada', 'Día 7', 'Día 30'];
+const STEPS = ['Acuerdo', 'Pagado', 'Ajustes', 'Publicada', 'Día 7', 'Día 30'];
 function stepOf(l) {
-  const base = { 'Agreement Sent': 0, 'Deposit Paid': 1, 'In Build': 2, 'Client Review': 3, 'Won — Paid': 4 }[l.pipeline] ?? 0;
-  if (base === 4 && l.state?.day30) return 6;
-  if (base === 4 && l.state?.day7) return 5;
+  const base = { 'Agreement Sent': 0, 'Deposit Paid': 1, 'In Build': 2, 'Client Review': 2, 'Won — Paid': 3 }[l.pipeline] ?? 0;
+  if (base === 3 && l.state?.day30) return 5;
+  if (base === 3 && l.state?.day7) return 4;
   return base;
 }
 const NEXT = [
-  { a: 'deposit', label: '💶 Primer pago recibido', msg: null, tip: 'Márcalo solo cuando Martin confirme que ha entrado.' },
-  { a: 'onboarding', label: '✅ Onboarding hecho', msg: 'Primer pago recibido' },
-  { a: 'review', label: '👀 Revisión enviada', msg: 'Enlace de revisión' },
-  { a: 'live', label: '🚀 2º pago recibido y web publicada', msg: 'Aprobación y segundo pago' },
+  { a: 'deposit', label: '💶 Pago recibido', msg: null, tip: 'Márcalo solo cuando Martin confirme que ha entrado. Justo después, la llamada de ajustes.' },
+  { a: 'onboarding', label: '✅ Llamada de ajustes hecha', msg: 'Pago recibido' },
+  { a: 'live', label: '🚀 Web publicada', msg: 'Web publicada', tip: 'Publícala hoy mismo (48 h como mucho) y manda el mensaje.' },
   { a: 'day7', label: '⭐ Seguimiento del día 7 hecho', msg: 'Día 7' },
   { a: 'day30', label: '📞 Llamada del día 30 hecha', msg: 'Día 30 (llamada)' },
 ];
@@ -488,7 +528,7 @@ async function viewClientes() {
   if (S.view !== 'clientes') return;
   const msgs = window.GUION.find(s => s.id === 'fulfillment').items;
   app.innerHTML = `<h1>Clientes</h1>
-    ${S.me.user.role === 'admin' ? `<div class="seg-tabs"><button data-s="mine" class="${S.scope === 'mine' ? 'on' : ''}">Míos</button><button data-s="all" class="${S.scope === 'all' ? 'on' : ''}">Todos</button></div>` : ''}
+    ${S.me.user.role === 'admin' ? `<div class="seg-tabs"><button data-s="all" class="${S.scope === 'all' ? 'on' : ''}">Todo el equipo</button><button data-s="mine" class="${S.scope === 'mine' ? 'on' : ''}">Los que cierro yo</button></div>` : ''}
     ${d.countdown.length ? `<h2>Demos en cuenta atrás ⏳</h2><div class="card queue">${d.countdown.map(l => `<div class="item"><div>${esc(l.company)}<div class="t">${esc(STAGE[l.pipeline] || '')}${l.rep && S.scope === 'all' ? ' · ' + esc(l.rep) : ''}</div></div><div class="t ${l.daysLeft <= 2 ? '' : ''}">${l.daysLeft > 0 ? `quedan ${l.daysLeft} días` : 'se retira hoy'}</div></div>`).join('')}</div>
       <div class="sub">La demo se retira a los 7 días si no firman. Úsalo: “Te la dejo hasta el [día]”.</div>` : ''}
     <h2>En marcha</h2>
@@ -496,7 +536,7 @@ async function viewClientes() {
       const s = stepOf(l), nx = NEXT[s];
       const m = nx && nx.msg ? msgs.find(x => x.h === nx.msg) : null;
       return `<div class="card" data-id="${l.id}">
-        <div class="row between"><div><b>${esc(l.company)}</b><div class="sub">${esc(l.location || '')}${S.scope === 'all' && l.rep ? ' · ' + esc(l.rep) : ''}</div></div><span class="chip ${s >= 4 ? 'g' : 'c'}">${esc(STEPS[s])}</span></div>
+        <div class="row between"><div><b>${esc(l.company)}</b><div class="sub">${esc(l.location || '')}${S.scope === 'all' && l.rep ? ' · ' + esc(l.rep) : ''}</div></div><span class="chip ${s >= 3 ? 'g' : 'c'}">${esc(STEPS[s])}</span></div>
         <div class="stepper">${STEPS.map((_, i) => `<i class="${i < s ? 'done' : i === s ? 'now' : ''}"></i>`).join('')}</div>
         <div class="sub">${eur(l.price)} ${l.upgraded ? '· varias páginas' : '· una página'} · ${esc(l.plan || 'Monthly').replace('Monthly', 'mensual').replace('months', 'meses')}${l.sameDay ? ' · 1er mes regalo' : ''}${l.cancelled ? ' · <b style="color:var(--red)">cuota cancelada</b>' : ''}</div>
         ${l.nextAction ? `<div class="follow">${esc(when(l.nextFollowUp))} · ${esc(l.nextAction)}</div>` : ''}
@@ -505,7 +545,7 @@ async function viewClientes() {
           ${nx ? `<button class="btn primary sm" data-a="${nx.a}">${nx.label}</button>` : '<span class="chip g">Completado</span>'}
           ${m && m.copy ? `<button class="btn sm" data-copy="${esc(fill(m.t, { ...l, demo: l.finalWebsite || l.demo }))}">Copiar mensaje</button>` : ''}
           ${l.phone ? `<a class="btn sm ghost" href="${telLink(l.phone)}">Llamar</a>` : ''}
-          ${S.me.user.role === 'admin' && s >= 4 && !l.cancelled ? '<button class="btn sm danger" data-a="cancel">Canceló la cuota</button>' : ''}
+          ${S.me.user.role === 'admin' && s >= 3 && !l.cancelled ? '<button class="btn sm danger" data-a="cancel">Canceló la cuota</button>' : ''}
         </div>
         ${nx && nx.tip ? `<div class="sub" style="margin-top:6px">${esc(nx.tip)}</div>` : ''}
       </div>`;
@@ -515,8 +555,8 @@ async function viewClientes() {
   $$('[data-a]').forEach(b => b.onclick = () => clientStep(b.closest('.card').dataset.id, b.dataset.a, d.clients.find(c => c.id === b.closest('.card').dataset.id)));
 }
 function clientStep(id, a, l) {
-  const extra = a === 'deposit' ? `<div class="field"><label>Importe recibido (sin IVA)</label><input id="amt" inputmode="numeric" value="${Math.round((l.price || 0) / 2)}"></div><div class="tip">¿Martin te ha confirmado que ha entrado? Si no, espera.</div>`
-    : a === 'live' ? `<div class="field"><label>Dirección de la web publicada</label><input id="url" placeholder="https://..." value="${esc(l.finalWebsite || '')}"></div><div class="tip">Solo con la aprobación por escrito y el segundo pago dentro.</div>`
+  const extra = a === 'deposit' ? `<div class="field"><label>Importe recibido (sin IVA)</label><input id="amt" inputmode="numeric" value="${Math.round(l.price || 0)}"></div><div class="tip">¿Martin te ha confirmado que ha entrado? Si no, espera.</div>`
+    : a === 'live' ? `<div class="field"><label>Dirección de la web publicada</label><input id="url" placeholder="https://..." value="${esc(l.finalWebsite || '')}"></div><div class="tip">Comprueba que carga en su dominio antes de marcarla.${l.depositAmount && l.depositAmount < l.price ? ' Este cliente es de los de 50/50: al marcarla se cuenta el resto del alta.' : ''}</div>`
     : a === 'cancel' ? '<div class="tip">Marca que ha cancelado la cuota mensual. El alta no se devuelve.</div>' : '';
   openSheet(`<h3>${esc(l.company)}</h3>${extra}<div class="field"><label>Nota (opcional)</label><input id="note"></div>
     <div class="row" style="gap:8px"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn primary grow" id="save">Confirmar</button></div>`);
@@ -530,15 +570,52 @@ function clientStep(id, a, l) {
 }
 
 // ---------------- Números ----------------
+function ring(x, isNow) {
+  const goal = x.goal || 1, p = Math.max(0, Math.min(1, x.cash / goal));
+  const R = 52, C = 2 * Math.PI * R;
+  const started = Date.parse(x.start + 'T00:00:00') <= Date.now();
+  const color = p >= 1 ? 'var(--green)' : `color-mix(in srgb, var(--green) ${Math.round(p * 70)}%, var(--accent))`;
+  const left = Math.max(0, x.goal - x.cash);
+  const d = s => new Date(s + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return `<div class="ring ${isNow ? 'now' : ''}">
+    <svg viewBox="0 0 130 130"><circle class="trk" cx="65" cy="65" r="${R}" fill="none" stroke-width="11"/>
+      <circle cx="65" cy="65" r="${R}" fill="none" stroke-width="11" stroke-linecap="round" style="stroke:${color};transition:stroke-dashoffset 1s ease" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 65 65)"/>
+      <text class="val" x="65" y="64" text-anchor="middle">${esc(eur(x.cash))}</text><text class="of" x="65" y="80" text-anchor="middle">de ${esc(eur(x.goal))}</text></svg>
+    <div class="rl">Mes ${x.n}${p >= 1 ? ' ✅' : ''}</div>
+    <div class="rs">${d(x.start)} – ${d(x.end)}</div>
+    <div class="rs">${!started ? 'Aún no ha empezado' : p >= 1 ? '¡Conseguido! 🔥' : `Faltan ${eur(left)} · ~${Math.ceil(left / 650)} webs`}</div>
+  </div>`;
+}
+function fourteenDays(daily) {
+  const map = Object.fromEntries((daily || []).map(x => [x.day, x]));
+  const out = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    if (d.getDay() === 0) continue;
+    const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    out.push(map[iso] || { day: iso, dials: 0, owner: 0, seen: 0, yes: 0 });
+  }
+  return out;
+}
+function chartHtml(daily, target) {
+  const days = fourteenDays(daily);
+  const max = Math.max(target * 1.15, ...days.map(x => x.dials), 1);
+  return `<div class="chart">
+    <div class="goal" style="bottom:${target / max * 100}%"><span>${target}</span></div>
+    ${days.map(x => `<div class="col ${x.dials >= target ? 'hit' : x.dials ? 'part' : ''}" title="${x.day.slice(8)}/${x.day.slice(5, 7)}: ${x.dials} llamadas · ${x.owner || 0} con el dueño · ${x.seen || 0} demos vistas · ${x.yes || 0} ventas">
+      ${x.dials ? `<b>${x.dials}</b>` : ''}<i style="height:${Math.round(x.dials / max * 100)}%"></i></div>`).join('')}
+  </div>
+  <div class="chart-x">${days.map(x => `<span>${new Date(x.day + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'narrow' })}${x.day.slice(8)}</span>`).join('')}</div>`;
+}
 async function viewNumeros(rep) {
+  if (rep === undefined) rep = S.numRep;
   app.innerHTML = '<div class="loading">Calculando…</div>';
   let d;
   try { d = await api('numbers' + (rep ? '?rep=' + encodeURIComponent(rep) : '')); } catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   if (S.view !== 'numeros') return;
+  S.numRep = d.team ? '' : d.rep;
+  const admin = isAdmin();
   const m = d.months[d.month - 1];
-  const endMs = Date.parse(m.end + 'T23:59:59');
-  const daysLeft = Math.max(0, Math.ceil((endMs - Date.now()) / 86400000));
-  const left = Math.max(0, m.goal - m.cash);
   const f = { today: d.today, week: d.week, month: d.monthStats }[S.numTab];
   const steps = [
     ['Llamadas', f.dials, null, null, ''],
@@ -549,71 +626,144 @@ async function viewNumeros(rep) {
     ['Ventas', f.yes, f.offers, 1 / 3, 'Cómo dices el precio, objeciones y mandar el acuerdo el mismo día'],
   ];
   let weak = -1, worst = 9;
-  steps.forEach((s, i) => { if (s[2] >= 5 && s[3]) { const r = (s[1] / s[2]) / s[3]; if (r < worst) { worst = r; weak = i; } } });
-  const maxD = Math.max(d.target.calls, ...d.daily.map(x => x.dials));
-  const isAdmin = S.me.user.role === 'admin';
-  app.innerHTML = `<div class="row between"><h1>${isAdmin ? 'Números de ' + esc(d.rep) : 'Tus números'}</h1>
-      ${isAdmin ? `<select id="repSel" class="btn sm">${S.me.reps.map(r => `<option ${r === d.rep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>
-    <div class="card hi">
-      <div class="sub">Mes ${m.n} · ${new Date(m.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} – ${new Date(m.end).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · cobrado sin IVA</div>
-      <div class="row between" style="align-items:baseline"><div class="big">${eur(m.cash)}</div><div class="muted">de ${eur(m.goal)}</div></div>
-      ${bar(m.cash, m.goal, m.cash >= m.goal ? 'g' : '')}
-      <div class="sub" style="margin-top:8px">${left ? `Te faltan ${eur(left)} en ${daysLeft} días: unas ${Math.ceil(left / 650)} webs (venta media de 650 €).` : '¡Objetivo del mes conseguido! 🔥'}</div>
+  steps.forEach((x, i) => { if (x[2] >= 5 && x[3]) { const r = (x[1] / x[2]) / x[3]; if (r < worst) { worst = r; weak = i; } } });
+  const top = Math.max(1, steps[0][1]);
+  const who = d.team ? 'del equipo' : admin ? 'de ' + d.rep : '';
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">Mes ${m.n} del plan · cobrado sin IVA</div><h1>${admin ? 'Números ' + esc(who) : 'Tus números'}</h1></div>
+      ${admin ? `<div class="seg-tabs" id="repSel"><button data-r="" class="${d.team ? 'on' : ''}">Equipo</button>${d.reps.map(r => `<button data-r="${esc(r)}" class="${r === d.rep ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>` : ''}</div>
+    <div class="card"><h3>Objetivos de los tres meses</h3><div class="rings">${d.months.map(x => ring(x, x.n === d.month)).join('')}</div></div>
+    <div class="grid4">
+      <div class="kpi"><b>${eur(d.commission.thisMonth)}</b><span>comisión ganada este mes</span>${d.commission.older ? `<div class="small" style="margin-top:4px;color:var(--amber)">+ ${eur(d.commission.older)} de meses anteriores sin pagar</div>` : ''}</div>
+      <div class="kpi"><b>${m.live}</b><span>webs vendidas este mes</span></div>
+      <div class="kpi"><b>${eur(m.cash)}</b><span>cobrado este mes</span></div>
+      ${d.unpaid.count ? `<div class="kpi warn"><b>${eur(d.unpaid.amount)}</b><span>${d.unpaid.count === 1 ? '1 venta' : d.unpaid.count + ' ventas'} con el sí, pero sin pagar</span></div>` : `<div class="kpi"><b>${Math.round(d.commission.rate * 100)} %</b><span>de comisión sobre el alta</span></div>`}
     </div>
-    <div class="kpis">
-      <div class="kpi"><b>${eur(m.commission)}</b><span>comisión ganada este mes</span></div>
-      <div class="kpi"><b>${eur(d.commission.pending)}</b><span>en camino (falta el 2º pago)</span></div>
-      <div class="kpi"><b>${eur(d.commission.owed)}</b><span>pendiente de pagarte</span></div>
-      <div class="kpi"><b>${m.live}</b><span>webs publicadas este mes</span></div>
-    </div>
-    <div class="sub" style="margin-top:6px">Tu comisión es el ${Math.round(d.commission.rate * 100)} % del alta, cuando el cliente ha pagado los dos pagos.</div>
-    <h2>Dónde se escapan las ventas</h2>
-    <div class="seg-tabs">${[['today', 'Hoy'], ['week', 'Semana'], ['month', 'Mes']].map(([k, l]) => `<button data-n="${k}" class="${S.numTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="card funnel">${steps.map((s, i) => `<div class="f ${i === weak ? 'weak' : ''}"><span>${s[0]}</span><b>${s[1]}</b><span class="r">${s[2] ? Math.round(s[1] / s[2] * 100) + ' % · obj. ' + Math.round(s[3] * 100) + ' %' : ''}</span></div>`).join('')}</div>
-    ${weak >= 0 ? `<div class="tip">Tu paso más flojo: <b>${steps[weak][0].toLowerCase()}</b>. Trabaja en: ${esc(steps[weak][4])}.</div>` : '<div class="sub">Con unas cuantas llamadas más verás dónde se rompe tu embudo.</div>'}
-    <h2>Llamadas nuevas, últimos 14 días</h2>
-    <div class="card"><div class="bars">${d.daily.map(x => `<div style="height:${Math.round(x.dials / maxD * 100)}%" title="${x.day}: ${x.dials}"></div>`).join('') || '<span class="sub">Todavía sin datos</span>'}</div>
-      <div class="bars-x">${d.daily.map(x => `<span>${x.day.slice(8)}</span>`).join('')}</div>
-      <div class="sub">Objetivo: ${d.target.calls} al día.</div></div>
-    <h2>Tus tres meses</h2>
-    <div class="card">${d.months.map(x => `<div style="margin:8px 0"><div class="row between small"><span>Mes ${x.n}</span><span>${eur(x.cash)} / ${eur(x.goal)}</span></div>${bar(x.cash, x.goal, x.cash >= x.goal ? 'g' : '')}</div>`).join('')}</div>`;
-  $$('[data-n]').forEach(b => b.onclick = () => { S.numTab = b.dataset.n; viewNumeros(d.rep); });
-  const rs = $('#repSel'); if (rs) rs.onchange = () => viewNumeros(rs.value);
+    ${d.unpaid.count ? `<div class="banner warn">Hay ${d.unpaid.count === 1 ? 'una venta' : d.unpaid.count + ' ventas'} con el sí pero sin el pago: ${d.unpaid.list.map(x => esc(x.company)).join(', ')}. Lo normal es que se pague el mismo día.</div>` : ''}
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><div class="row between"><h3 style="margin:0">Dónde se escapan las ventas</h3>
+        <div class="seg-tabs" style="margin:0">${[['today', 'Hoy'], ['week', 'Semana'], ['month', 'Mes']].map(([k, l]) => `<button data-n="${k}" class="${S.numTab === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="fun" style="margin-top:14px">${steps.map((x, i) => `<div class="st ${i === weak ? 'weak' : ''}"><span class="lbl">${x[0]}</span>
+          <div class="track"><i style="width:${Math.max(x[1] ? 8 : 0, Math.round(x[1] / top * 100))}%">${x[1] || ''}</i></div>
+          <span class="r">${x[2] ? Math.round(x[1] / x[2] * 100) + ' % · obj. ' + Math.round(x[3] * 100) + ' %' : ''}</span></div>`).join('')}</div>
+        ${weak >= 0 ? `<div class="tip" style="margin-top:12px">Paso más flojo: <b>${steps[weak][0].toLowerCase()}</b>. Trabaja en: ${esc(steps[weak][4])}.</div>` : '<div class="sub" style="margin-top:10px">Con unas cuantas llamadas más verás dónde se rompe el embudo.</div>'}
+      </div>
+      <div class="card"><h3>Llamadas nuevas, últimos 14 días</h3>
+        ${chartHtml(d.daily, d.target.calls)}
+        <div class="sub" style="margin-top:8px">Objetivo: ${d.target.calls} al día. En verde, los días que se llegó. Pasa el dedo o el ratón por un día para ver el detalle.</div>
+      </div>
+    </div>`;
+  $$('[data-n]').forEach(b => b.onclick = () => { S.numTab = b.dataset.n; viewNumeros(S.numRep); });
+  $$('#repSel [data-r]').forEach(b => b.onclick = () => viewNumeros(b.dataset.r));
+  $$('.chart .col').forEach(c => c.onclick = () => toast(c.title));
 }
 
-// ---------------- Equipo ----------------
+// ---------------- Equipo (y el inicio de Martin) ----------------
 async function viewEquipo() {
   app.innerHTML = '<div class="loading">Cargando equipo…</div>';
-  let d;
-  try { d = await api('team'); } catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  let d, b;
+  try { [d, b] = await Promise.all([api('team'), api('board')]); } catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   if (S.view !== 'equipo') return;
-  const ms = d.milestones;
-  const target = d.month === 1 ? 80 : 120;
-  app.innerHTML = `<h1>Equipo</h1>
-    <div class="card hi"><div class="sub">Cobrado por el equipo desde el ${new Date(S.me.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</div>
-      <div class="big">${eur(d.total)}</div>
-      ${ms.slice(1).map(x => `<div style="margin-top:10px"><div class="row between small"><span>${eur(x.amount)} antes del ${new Date(x.by).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span><span>${Math.min(100, Math.round(d.total / x.amount * 100))} %</span></div>${bar(d.total, x.amount, d.total >= x.amount ? 'g' : '')}</div>`).join('')}
+  const ms = d.milestones, target = d.month === 1 ? 80 : 120, admin = isAdmin();
+  const tToday = d.reps.reduce((a, r) => ({ dials: a.dials + r.today.dials, owner: a.owner + r.today.owner, seen: a.seen + r.today.demosSeen, yes: a.yes + r.today.yes }), { dials: 0, owner: 0, seen: 0, yes: 0 });
+  const teamRing = ring({ n: d.month, start: d.monthRange.start, end: d.monthRange.end, cash: d.teamMonth, goal: d.teamGoal }, true);
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <h1>${admin ? `Hola, ${esc(S.me.user.name)} 👋` : 'Equipo'}</h1>${admin ? '<div class="sub">Así va el equipo de ventas hoy.</div>' : ''}</div></div>
+    <div class="grid4">
+      <div class="kpi"><b>${tToday.dials}<span class="small muted"> / ${target * d.reps.length}</span></b><span>llamadas hoy</span></div>
+      <div class="kpi"><b>${tToday.owner}</b><span>con el dueño hoy</span></div>
+      <div class="kpi"><b>${tToday.seen}</b><span>demos vistas hoy</span></div>
+      <div class="kpi"><b>${tToday.yes}</b><span>ventas hoy</span></div>
     </div>
-    <h2>Mes ${d.month}</h2>
-    ${d.reps.sort((a, b) => b.cash - a.cash).map((r, i) => `<div class="card">
-      <div class="row between"><b>${i === 0 && r.cash > 0 ? '🥇 ' : ''}${esc(r.name)}</b><span class="sub">${eur(r.cash)} / ${eur(r.goal)}</span></div>
-      ${bar(r.cash, r.goal, r.cash >= r.goal ? 'g' : '')}
-      <div class="kpis" style="margin-top:10px">
-        <div class="kpi"><b>${r.today.dials}<span class="small muted"> / ${target}</span></b><span>llamadas hoy</span></div>
-        <div class="kpi"><b>${r.today.owner}</b><span>dueños hoy</span></div>
-        <div class="kpi"><b>${r.month.yes}</b><span>ventas este mes</span></div>
-        <div class="kpi"><b>${r.month.owner ? Math.round(r.month.yes / r.month.owner * 100) + ' %' : '—'}</b><span>dueño → venta</span></div>
-      </div></div>`).join('')}`;
+    ${admin && d.unpaid.length ? `<div class="banner warn">${d.unpaid.length === 1 ? 'Una venta tiene' : d.unpaid.length + ' ventas tienen'} el sí pero no el pago: ${d.unpaid.map(x => `${esc(x.company)} (${esc(x.rep)})`).join(', ')}.</div>` : ''}
+    <div class="split" style="margin-top:12px">
+      <div>
+        <div class="card"><div class="grid2" style="align-items:center">
+          <div>${teamRing}</div>
+          <div><div class="eyebrow">Cobrado por el equipo desde el ${new Date(S.me.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</div>
+            <div class="big">${eur(d.total)}</div>
+            ${ms.slice(1).map(x => `<div style="margin-top:12px"><div class="row between small"><span>${eur(x.amount)} antes del ${new Date(x.by).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span><span>${Math.min(100, Math.round(d.total / x.amount * 100))} %</span></div>${bar(d.total, x.amount, d.total >= x.amount ? 'g' : '')}</div>`).join('')}
+          </div></div></div>
+        <h2>Cada comercial · mes ${d.month}</h2>
+        ${d.reps.sort((a, b2) => b2.cash - a.cash).map((r, i) => `<div class="card">
+          <div class="row between"><b style="font-size:16px">${i === 0 && r.cash > 0 ? '🥇 ' : ''}${esc(r.name)}</b><span class="sub">${eur(r.cash)} / ${eur(r.goal)}</span></div>
+          <div style="margin:8px 0">${bar(r.cash, r.goal, r.cash >= r.goal ? 'g' : '')}</div>
+          <div class="kpis k4">
+            <div class="kpi"><b>${r.today.dials}<span class="small muted"> / ${target}</span></b><span>llamadas hoy</span></div>
+            <div class="kpi"><b>${r.today.owner}</b><span>dueños hoy</span></div>
+            <div class="kpi"><b>${r.month.yes}</b><span>ventas este mes</span></div>
+            <div class="kpi"><b>${r.month.owner ? Math.round(r.month.yes / r.month.owner * 100) + ' %' : '—'}</b><span>dueño → venta</span></div>
+          </div></div>`).join('')}
+      </div>
+      <div>${boardHtml(b.board)}
+        ${admin ? `<div class="card"><h3>Atajos</h3><div class="row wrap" style="gap:8px"><button class="btn sm" data-go="empresa">🏢 Empresa y Para Martin</button><button class="btn sm" data-go="pipeline">🗂️ Pipeline</button><button class="btn sm" data-go="numeros">📊 Números</button></div></div>` : ''}
+      </div>
+    </div>`;
+  $$('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go));
+}
+
+// ---------------- Pipeline ----------------
+const LANES = [
+  { k: 'call', t: 'Por llamar', s: ['Ready To Dial', 'Called — No Answer'] },
+  { k: 'conv', t: 'En conversación', s: ['Conversation'] },
+  { k: 'booked', t: 'Demo agendada', s: ['Preview Booked'] },
+  { k: 'seen', t: 'Vio la demo', s: ['Preview Held'] },
+  { k: 'think', t: 'Lo piensa', s: ['Offer Made'] },
+  { k: 'yes', t: 'Sí · sin pagar', s: ['Agreement Sent'] },
+  { k: 'paid', t: 'Pagado · ajustes', s: ['Deposit Paid', 'In Build', 'Client Review'] },
+  { k: 'live', t: 'Publicada', s: ['Won — Paid'] },
+  { k: 'later', t: 'No, gracias', s: ['Lost'] },
+  { k: 'dnc', t: 'No contactar', s: ['Do Not Contact'] },
+];
+async function viewPipeline() {
+  app.innerHTML = '<div class="loading">Cargando el pipeline…</div>';
+  let d;
+  try { d = await api('pipeline' + (isAdmin() && S.pipeRep ? '?rep=' + encodeURIComponent(S.pipeRep) : '')); } catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (S.view !== 'pipeline') return;
+  const draw = () => {
+    const q = S.pipeQ.toLowerCase();
+    const leads = d.leads.filter(l => (!S.pipeMkt || (S.pipeMkt === 'es' ? (l.country || 'Spain') === 'Spain' : (l.country && l.country !== 'Spain')))
+      && (!q || (l.company + ' ' + (l.location || '') + ' ' + (l.phone || '')).toLowerCase().includes(q)));
+    const over = leads.filter(l => l.overdue && !['Won — Paid', 'Do Not Contact'].includes(l.stage)).length;
+    const lanes = LANES.filter(x => !S.pipeLane || x.k === S.pipeLane);
+    const sortL = arr => arr.sort((a, b) => (b.overdue - a.overdue) || String(a.next || '9').localeCompare(String(b.next || '9')));
+    $('#pipeStats').innerHTML = `${leads.length} leads${over ? ` · <b style="color:var(--red)">${over} atrasados</b>` : ' · nada atrasado ✨'}`;
+    $('#kanban').innerHTML = lanes.map(x => {
+      const items = sortL(leads.filter(l => x.s.includes(l.stage)));
+      return `<div class="kcol"><h4>${x.t}<span>${items.length}</span></h4>${items.slice(0, 120).map(l => `<div class="kcard ${l.overdue && !['Won — Paid', 'Do Not Contact'].includes(l.stage) ? 'over' : ''}" data-id="${l.id}">
+        <b>${esc(l.company)}</b>
+        <div class="m">${isAdmin() && l.rep ? esc(l.rep) + ' · ' : ''}${esc(l.location || '')}${l.country && l.country !== 'Spain' ? ' · ' + esc(l.country) : ''}${l.price ? ' · ' + eur(l.price) : ''}</div>
+        ${l.last ? `<div class="m">${l.lastAt ? esc(l.lastAt) + ' · ' : ''}${esc(l.last)}</div>` : ''}
+        ${l.next ? `<div class="nx">${l.overdue ? 'Atrasado · ' : '🔁 '}${esc(when(l.next))}${l.action ? ' · ' + esc(l.action) : ''}</div>` : l.stage === 'Lost' && l.lossReason ? `<div class="m">Motivo: ${esc(l.lossReason)}</div>` : ''}
+      </div>`).join('') || '<div class="sub" style="padding:6px 4px">Nada aquí</div>'}</div>`;
+    }).join('');
+    $$('.kcard[data-id]').forEach(c => c.onclick = async () => {
+      try { const { lead } = await api('lead?id=' + c.dataset.id); S.extraLead = lead; S.currentId = lead.id; go('hoy'); } catch (e) { toast(e.message, true); }
+    });
+  };
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">CRM</div><h1>Pipeline</h1><div class="sub" id="pipeStats"></div></div></div>
+    <div class="pipe-filters">
+      ${isAdmin() ? `<select class="inp" id="pRep"><option value="">Todos los comerciales</option>${[...d.reps, 'Martin'].map(r => `<option ${r === S.pipeRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
+      <select class="inp" id="pLane"><option value="">Todas las etapas</option>${LANES.map(x => `<option value="${x.k}" ${x.k === S.pipeLane ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
+      <select class="inp" id="pMkt"><option value="">Todos los mercados</option><option value="es" ${S.pipeMkt === 'es' ? 'selected' : ''}>España</option><option value="ukus" ${S.pipeMkt === 'ukus' ? 'selected' : ''}>Reino Unido y EE. UU.</option></select>
+      <div class="field" style="margin:0;flex:1;min-width:180px"><input id="pQ" placeholder="Buscar negocio…" value="${esc(S.pipeQ)}"></div>
+    </div>
+    <div class="sub" style="margin-bottom:8px">España empieza con la llamada; Reino Unido y EE. UU., con el correo y luego la llamada. Toca un negocio para abrirlo.</div>
+    <div class="kanban" id="kanban"></div>`;
+  const pr = $('#pRep'); if (pr) pr.onchange = () => { S.pipeRep = pr.value; viewPipeline(); };
+  $('#pLane').onchange = e => { S.pipeLane = e.target.value; draw(); };
+  $('#pMkt').onchange = e => { S.pipeMkt = e.target.value; draw(); };
+  $('#pQ').oninput = e => { S.pipeQ = e.target.value; draw(); };
+  draw();
 }
 
 // ---------------- Guion ----------------
 function viewGuion() {
   const lead = currentLead();
-  app.innerHTML = `<h1>Guion</h1>
+  app.innerHTML = `<div class="guion-wrap"><h1>Guion</h1>
     <div class="field"><input id="gq" placeholder="Buscar: caro, socio, buzón, IBAN…" value="${esc(S.guionQ)}"></div>
     ${lead ? `<label class="check"><input type="checkbox" id="gl" ${S.guionLead ? 'checked' : ''}><span>Rellenar con <b>${esc(lead.company)}</b></span></label>` : ''}
     <div id="gbody"></div>
-    <div class="sub" style="margin-top:12px">Todo sale del Manual de ventas. Apréndetelo palabra por palabra y luego haz que suene a ti.</div>`;
+    <div class="sub" style="margin-top:12px">Todo sale del Manual de ventas. Apréndetelo palabra por palabra y luego haz que suene a ti.</div></div>`;
   const draw = () => {
     const q = S.guionQ.toLowerCase();
     const l = S.guionLead ? lead : null;
@@ -640,8 +790,21 @@ async function viewEmpresa() {
   const o = d.offer, L = d.leads;
   const hrs = Array.from({ length: 12 }, (_, i) => i + 9).map(h => d.hours.find(x => x.hour === h) || { hour: h, dials: 0, owner: 0 });
   const maxH = Math.max(1, ...hrs.map(h => h.dials));
-  app.innerHTML = `<h1>Empresa</h1><div class="sub">Mes ${d.month} del plan · todo sin IVA</div>
-  <div class="card" style="margin-top:10px">${docLinks(true)}</div>
+  const dues = d.dues || [], overdueDues = dues.filter(x => x.overdue);
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">Mes ${d.month} del plan · todo sin IVA</div><h1>Empresa</h1></div><div>${docLinks(true)}</div></div>
+  <div class="grid4" style="margin-top:12px">
+    <div class="kpi"><b>${eur(d.revenue.thisMonth)}</b><span>cobrado este mes (equipo)</span></div>
+    <div class="kpi"><b>${eur(d.mrr.mrr)}</b><span>MRR · ${d.mrr.active} activos</span></div>
+    <div class="kpi"><b>${eur(d.ltv.avg)}</b><span>LTV medio por cliente</span></div>
+    <div class="kpi ${overdueDues.length || d.unpaid.length ? 'bad' : ''}"><b>${overdueDues.length + d.unpaid.length}</b><span>pagos atrasados o pendientes</span></div>
+  </div>
+  <h2 style="margin-top:18px">Para Martin <span class="sub">(${d.inbox.length} pendientes)</span></h2>
+  <div class="card">${d.inbox.length ? d.inbox.map(x => `<div class="inbox-item">
+      <div class="row between"><b>${esc(x.title)}</b><span class="chip ${x.type === 'Contrato y factura' ? 'g' : x.type === 'Retirar demo' ? 'y' : 'a'}">${esc(x.type || '')}</span></div>
+      <div class="sub">${esc(x.rep || '')} · ${new Date(x.created).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${x.amount ? ' · ' + eur(x.amount) : ''}</div>
+      <pre>${esc(x.details)}</pre>
+      <div class="row" style="gap:8px"><button class="btn sm primary" data-done="${x.id}">Hecho</button><a class="btn sm ghost" href="https://www.notion.so/${x.id.replace(/-/g, '')}" target="_blank" rel="noopener">Abrir en Notion</a><button class="btn sm ghost" data-cp="${esc(x.details)}">Copiar</button></div>
+    </div>`).join('') : '<div class="empty">Bandeja vacía ✨</div>'}</div>
   <div class="grid2" style="margin-top:10px">
     <div class="card hi"><h3>Facturación (altas cobradas)</h3>
       <div class="big">${eur(d.revenue.total)}</div><div class="sub">desde el inicio</div>
@@ -656,10 +819,24 @@ async function viewEmpresa() {
       <div class="kpis"><div class="kpi"><b>${eur(d.mrr.mrr)}</b><span>MRR (cuotas activas)</span></div><div class="kpi"><b>${d.mrr.active}</b><span>clientes activos</span></div>
       <div class="kpi"><b>${d.mrr.cancelled}</b><span>bajas</span></div><div class="kpi"><b>${d.mrr.live ? pct(d.mrr.cancelled / d.mrr.live) : '—'}</b><span>tasa de baja</span></div></div>
     </div>
+    <div class="card"><h3>Pagos pendientes</h3>
+      ${d.unpaid.length ? `<div class="label" style="margin-top:0">Sí, pero sin pagar (alta)</div><table class="t">${d.unpaid.map(x => {
+        const days = x.since ? Math.floor((Date.now() - Date.parse(x.since)) / 86400000) : 0;
+        return `<tr class="${days >= 1 ? 'over' : ''}"><td><b>${esc(x.company)}</b><div class="sub">${esc(x.rep || '')}</div></td><td>${eur(x.price)}</td><td class="right">${days >= 1 ? `hace ${days} d` : 'hoy'}</td></tr>`;
+      }).join('')}</table>` : ''}
+      <div class="label">Cuotas (próximos 14 días y atrasadas)</div>
+      ${dues.length ? `<table class="t">${dues.map(x => `<tr class="${x.overdue ? 'over' : ''}"><td><b>${esc(x.company)}</b><div class="sub">${x.overdue ? 'Atrasada · ' : ''}${new Date(x.due + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</div></td><td>${eur(x.amount)}</td><td class="right"><button class="btn sm" data-fee="${esc(x.key)}">Cobrada</button></td></tr>`).join('')}</table>` : '<div class="sub">Nada pendiente ✨</div>'}
+      <div class="sub" style="margin-top:6px">Las cuotas vencen el día del mes en que se publicó la web (los planes de 6 y 12 meses, cada 6 y 12). Marca “Cobrada” cuando entre.</div>
+    </div>
+    <div class="card"><h3>Valor de cada cliente (LTV)</h3>
+      <div class="kpis"><div class="kpi"><b>${eur(d.ltv.avg)}</b><span>LTV medio</span></div><div class="kpi"><b>${eur(d.ltv.total)}</b><span>LTV total</span></div></div>
+      ${d.ltv.list.length ? `<table class="t" style="margin-top:8px">${d.ltv.list.slice(0, 12).map(x => `<tr><td><b>${esc(x.company)}</b><div class="sub">${esc(x.rep || '')}${x.months ? ` · ${x.months} ${x.months === 1 ? 'mes' : 'meses'} publicada` : ''}${x.cancelled ? ' · baja' : ''}</div></td><td class="right"><b>${eur(x.ltv)}</b></td></tr>`).join('')}</table>` : '<div class="sub" style="margin-top:8px">Aún no hay clientes.</div>'}
+      <div class="sub" style="margin-top:6px">Alta cobrada más las cuotas de los meses que lleva publicada (sin el mes de regalo).</div>
+    </div>
     <div class="card"><h3>Comisiones</h3>
       <table class="t"><tr><th></th><th>Ganado</th><th>Pagado</th><th class="right">Debes</th><th></th></tr>
       ${d.commissions.map(c => `<tr><td><b>${esc(c.rep)}</b></td><td>${eur(c.earned)}</td><td>${eur(c.paid)}</td><td class="right"><b>${eur(c.owed)}</b></td><td class="right">${c.owed ? `<button class="btn sm" data-pay="${esc(c.rep)}" data-amt="${c.owed}">Pagada</button>` : ''}</td></tr>`).join('')}</table>
-      <div class="sub">20 % del alta cuando el cliente ha pagado los dos pagos.</div>
+      <div class="sub">20 % del alta, en cuanto el cliente ha pagado.</div>
     </div>
     <div class="card"><h3>La oferta</h3>
       <div class="kpis">
@@ -684,6 +861,10 @@ async function viewEmpresa() {
     <div class="card"><h3>Objeciones que más salen (30 días)</h3>
       ${d.objections.length ? d.objections.map(x => `<div class="row between small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>${esc(x.objection)}</span><b>${x.c}</b></div>`).join('') : '<div class="sub">Sin datos todavía</div>'}
     </div>
+    <div class="card"><h3>Por qué dicen que no (60 días)</h3>
+      ${(d.noReasons || []).length ? (() => { const mx = Math.max(...d.noReasons.map(x => x.c)); return `<div class="fun">${d.noReasons.map(x => `<div class="st" style="grid-template-columns:130px 1fr 40px"><span class="lbl">${esc(x.reason)}</span><div class="track"><i style="width:${Math.max(8, Math.round(x.c / mx * 100))}%"></i></div><span class="r">${x.c}</span></div>`).join('')}</div>`; })() : '<div class="sub">Sin datos todavía. Cada “No, gracias” se apunta con un toque.</div>'}
+      <div class="sub" style="margin-top:6px">La barra más larga es la objeción que hay que trabajar en el guion.</div>
+    </div>
     <div class="card"><h3>Mejores horas para llamar (30 días)</h3>
       ${d.hours.length ? `<div class="bars">${hrs.map(h => `<div style="height:${Math.round(h.dials / maxH * 100)}%;opacity:${h.dials ? .35 + .65 * (h.owner / h.dials) : .2}" title="${h.hour}:00 · ${h.dials} llamadas · ${h.owner} dueños"></div>`).join('')}</div>
       <div class="bars-x">${hrs.map(h => `<span>${h.hour}</span>`).join('')}</div>
@@ -694,13 +875,7 @@ async function viewEmpresa() {
       <div class="sub" style="margin-top:6px">Si algo se repite, es una pista de qué explicar mejor en el manual.</div>
     </div>
   </div>
-  <h2>Para Martin <span class="sub">(${d.inbox.length} pendientes)</span></h2>
-  <div class="card">${d.inbox.length ? d.inbox.map(x => `<div class="inbox-item">
-      <div class="row between"><b>${esc(x.title)}</b><span class="chip ${x.type === 'Contrato y factura' ? 'g' : x.type === 'Retirar demo' ? 'y' : 'a'}">${esc(x.type || '')}</span></div>
-      <div class="sub">${esc(x.rep || '')} · ${new Date(x.created).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${x.amount ? ' · ' + eur(x.amount) : ''}</div>
-      <pre>${esc(x.details)}</pre>
-      <div class="row" style="gap:8px"><button class="btn sm primary" data-done="${x.id}">Hecho</button><a class="btn sm ghost" href="https://www.notion.so/${x.id.replace(/-/g, '')}" target="_blank" rel="noopener">Abrir en Notion</a><button class="btn sm ghost" data-cp="${esc(x.details)}">Copiar</button></div>
-    </div>`).join('') : '<div class="empty">Bandeja vacía ✨</div>'}</div>`;
+`;
   const rb = $('#releaseBtn');
   if (rb) rb.onclick = async () => {
     rb.disabled = true; rb.textContent = 'Verificando…';
@@ -709,6 +884,7 @@ async function viewEmpresa() {
   };
   $$('[data-done]').forEach(b => b.onclick = async () => { b.disabled = true; try { await api('inbox-done', { id: b.dataset.done }); b.closest('.inbox-item').remove(); toast('Hecho'); } catch (e) { toast(e.message, true); b.disabled = false; } });
   $$('[data-cp]').forEach(b => b.onclick = () => copy(b.dataset.cp));
+  $$('[data-fee]').forEach(b => b.onclick = async () => { b.disabled = true; try { await api('fee-paid', { key: b.dataset.fee }); b.closest('tr').remove(); toast('Cuota cobrada'); } catch (e) { toast(e.message, true); b.disabled = false; } });
   $$('[data-pay]').forEach(b => b.onclick = () => {
     openSheet(`<h3>Pagar comisión a ${esc(b.dataset.pay)}</h3><div class="field"><label>Importe pagado</label><input id="amt" inputmode="decimal" value="${Number(b.dataset.amt).toFixed(2)}"></div>
       <div class="row" style="gap:8px"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn primary grow" id="save">Registrar pago</button></div>`);
@@ -740,64 +916,81 @@ function firstDays() {
   try { first = localStorage.getItem('os.first'); if (!first) { first = String(Date.now()); localStorage.setItem('os.first', first); } } catch { return true; }
   return Date.now() - Number(first) < 10 * 86400000;
 }
-$('#helpBtn').onclick = () => go('ayuda');
+$('#helpBtn').onclick = () => go('ayuda'); $('#sideHelp').onclick = () => go('ayuda');
 
+// ---- Ava: the floating 🤖 bubble, on every screen
 S.chat = [];
+const AVA_SUGS = ['¿Qué hago si me piden descuento?', '¿Cuándo marco el pago?', 'Me dicen que no necesitan web', '¿Cómo se calcula mi comisión?'];
+function drawChat() {
+  const c = $('#chat'); if (!c) return;
+  c.innerHTML = S.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ava'}${m.typing ? ' typing' : ''}">${esc(m.content)}</div>`).join('')
+    || '<div class="bubble ava">¡Hola! Soy Ava 🤖 Pregúntame lo que quieras sobre la app, el guion o qué hacer en un caso concreto.</div>';
+  c.scrollTop = 1e6;
+  $('#sugs').hidden = S.chat.length > 0;
+}
+async function askAva(text) {
+  text = text.trim(); if (!text || S.asking) return;
+  S.asking = true;
+  S.chat.push({ role: 'user', content: text });
+  S.chat.push({ role: 'assistant', content: 'Pensando…', typing: true });
+  drawChat(); const inp = $('#askIn'); if (inp) inp.value = '';
+  let answer;
+  try {
+    const r = await api('help', { messages: S.chat.filter(m => !m.typing).slice(-8).map(({ role, content }) => ({ role, content })) });
+    answer = r.answer;
+  } catch (e) { answer = null; }
+  if (!answer) {
+    const A = await ayuda();
+    const words = text.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+    const best = A.faq.map(f => ({ f, n: words.filter(w => (f.q + ' ' + f.a).toLowerCase().includes(w)).length })).sort((a, b) => b.n - a.n)[0];
+    answer = best && best.n ? `Ahora mismo no puedo pensar bien, pero esto te puede servir:\n\n${best.f.q}\n${best.f.a}` : 'Ahora mismo no puedo responder. Mira las preguntas frecuentes en Ayuda o pulsa “Avisar a Martin”.';
+  }
+  S.chat.pop(); S.chat.push({ role: 'assistant', content: answer });
+  S.asking = false;
+  drawChat();
+}
+function toggleAva(force) {
+  const p = $('#avaPanel');
+  const open = force !== undefined ? force : p.hidden;
+  if (!open) { p.hidden = true; return; }
+  p.innerHTML = `<div class="ava-head"><b><i>🤖</i>Ava <span class="sub" style="font-weight:500">· tu ayudante</span></b><button class="icon" id="avaX" aria-label="Cerrar">✕</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="sugs" id="sugs">${AVA_SUGS.map(q => `<button>${esc(q)}</button>`).join('')}</div>
+    <form class="ask" id="ask"><input id="askIn" placeholder="Escribe tu pregunta…" autocomplete="off"><button class="btn accent sm" style="min-height:42px">Enviar</button></form>`;
+  p.hidden = false;
+  drawChat();
+  $('#avaX').onclick = () => toggleAva(false);
+  $('#ask').onsubmit = e => { e.preventDefault(); askAva($('#askIn').value); };
+  $$('#sugs button').forEach(b => b.onclick = () => askAva(b.textContent));
+  setTimeout(() => $('#askIn')?.focus(), 50);
+}
+$('#avaBtn').onclick = () => toggleAva();
+
 async function viewAyuda() {
   const A = await ayuda();
   if (S.view !== 'ayuda') return;
   const groups = [...new Set(A.faq.map(f => f.g))];
-  app.innerHTML = `<h1>Ayuda</h1>
+  app.innerHTML = `<div class="guion-wrap"><h1>Ayuda</h1>
     <div class="card hi">
-      <div class="row between"><h3 style="margin:0">Pregúntale a Ava 💬</h3><button class="btn sm ghost" id="tourAgain">Ver el tutorial</button></div>
-      <div class="sub">Sobre la app, el guion, las objeciones o qué hacer en un caso concreto. Para algo que tenga que decidir Martin, usa “Avisar a Martin” en el lead.</div>
-      <div class="chat" id="chat"></div>
-      <div class="sugs" id="sugs">${['¿Qué hago si me piden descuento?', '¿Cuándo marco el primer pago?', 'Me dicen que lo tienen que pensar', '¿Cómo se calcula mi comisión?'].map(q => `<button>${esc(q)}</button>`).join('')}</div>
-      <form class="ask" id="ask"><input id="askIn" placeholder="Escribe tu pregunta…" autocomplete="off"><button class="btn primary" id="askBtn">Enviar</button></form>
+      <div class="row between wrap"><div><h3 style="margin:0">¿Dudas? Pregúntale a Ava 🤖</h3><div class="sub">Está siempre en la burbuja de abajo a la derecha.</div></div>
+      <div class="row" style="gap:8px"><button class="btn sm accent" id="openAva">Abrir el chat</button><button class="btn sm ghost" id="tourAgain">Ver el tutorial</button></div></div>
     </div>
     <h2>Manuales</h2>
     <div class="card">${docLinks(false)}<div class="sub" style="margin-top:8px">El manual completo: oferta, guiones, objeciones, cobro y todo el proceso. En la pestaña Guion tienes lo esencial a mano.</div></div>
     <h2>Preguntas frecuentes</h2>
     <div class="field"><input id="faqQ" placeholder="Buscar en las preguntas…"></div>
-    <div class="faq" id="faq"></div>`;
-  const drawChat = () => {
-    $('#chat').innerHTML = S.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ava'}${m.typing ? ' typing' : ''}">${esc(m.content)}</div>`).join('')
-      || '<div class="bubble ava">¡Hola! Soy Ava. Pregúntame lo que quieras sobre la app o el manual 🙂</div>';
-    $('#chat').scrollTop = 1e6;
-    $('#sugs').hidden = S.chat.length > 0;
-  };
+    <div class="faq" id="faq"></div></div>`;
   const drawFaq = q => {
     q = (q || '').toLowerCase();
     $('#faq').innerHTML = groups.map(g => {
       const items = A.faq.filter(f => f.g === g && (!q || (f.q + ' ' + f.a).toLowerCase().includes(q)));
       return items.length ? `<div class="faq-g">${esc(g)}</div>` + items.map(f => `<details ${q ? 'open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('') : '';
-    }).join('') || '<div class="empty">Nada con eso. Pregúntale a Ava arriba.</div>';
+    }).join('') || '<div class="empty">Nada con eso. Pregúntale a Ava.</div>';
   };
-  const ask = async text => {
-    text = text.trim(); if (!text || S.busy) return;
-    S.busy = true;
-    S.chat.push({ role: 'user', content: text });
-    S.chat.push({ role: 'assistant', content: 'Pensando…', typing: true });
-    drawChat(); $('#askIn').value = '';
-    let answer;
-    try {
-      const r = await api('help', { messages: S.chat.filter(m => !m.typing).slice(-8).map(({ role, content }) => ({ role, content })) });
-      answer = r.answer;
-    } catch (e) { answer = null; }
-    if (!answer) {
-      const words = text.toLowerCase().split(/\W+/).filter(w => w.length > 3);
-      const best = A.faq.map(f => ({ f, n: words.filter(w => (f.q + ' ' + f.a).toLowerCase().includes(w)).length })).sort((a, b) => b.n - a.n)[0];
-      answer = best && best.n ? `Ahora mismo no puedo pensar bien, pero esto te puede servir:\n\n${best.f.q}\n${best.f.a}` : 'Ahora mismo no puedo responder. Mira las preguntas frecuentes de abajo o pulsa “Avisar a Martin”.';
-    }
-    S.chat.pop(); S.chat.push({ role: 'assistant', content: answer });
-    S.busy = false;
-    if (S.view === 'ayuda') drawChat();
-  };
-  drawChat(); drawFaq('');
-  $('#ask').onsubmit = e => { e.preventDefault(); ask($('#askIn').value); };
-  $$('#sugs button').forEach(b => b.onclick = () => ask(b.textContent));
+  drawFaq('');
   $('#faqQ').oninput = e => drawFaq(e.target.value);
   $('#tourAgain').onclick = () => startTour();
+  $('#openAva').onclick = () => toggleAva(true);
 }
 
 let TOUR = { i: 0 };
@@ -815,8 +1008,9 @@ function endTour() {
 async function showStep() {
   const st = TOUR.steps[TOUR.i];
   if (st.view && S.view !== st.view) { go(st.view); await new Promise(r => setTimeout(r, st.view === 'hoy' && !S.today ? 2500 : 700)); }
-  let el = st.sel ? document.querySelector(st.sel) : null;
-  for (let k = 0; !el && st.sel && k < 10; k++) { await new Promise(r => setTimeout(r, 300)); el = document.querySelector(st.sel); }
+  const pick = sel => [...document.querySelectorAll(sel)].find(e => { const r = e.getBoundingClientRect(); return r.width && r.height; });
+  let el = st.sel ? pick(st.sel) : null;
+  for (let k = 0; !el && st.sel && k < 10; k++) { await new Promise(r => setTimeout(r, 300)); el = pick(st.sel); }
   const hole = $('#tourHole'), card = $('#tourCard');
   if (el) {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -833,7 +1027,7 @@ async function showStep() {
     <h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
     <div class="row" style="gap:8px">${TOUR.i ? '<button class="btn ghost sm" id="tPrev">Atrás</button>' : '<button class="btn ghost sm" id="tSkip">Saltar</button>'}
     <button class="btn primary grow" id="tNext">${last ? '¡Empezar!' : 'Siguiente'}</button></div>`;
-  $('#tNext').onclick = () => { if (last) { endTour(); go('hoy'); } else { TOUR.i++; showStep(); } };
+  $('#tNext').onclick = () => { if (last) { endTour(); go(isAdmin() ? 'equipo' : 'hoy'); } else { TOUR.i++; showStep(); } };
   const pv = $('#tPrev'); if (pv) pv.onclick = () => { TOUR.i--; showStep(); };
   const sk = $('#tSkip'); if (sk) sk.onclick = endTour;
 }
@@ -842,11 +1036,15 @@ async function showStep() {
 (async () => {
   try { S.me = await api('me'); }
   catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
-  $('#who').textContent = S.me.user.name;
-  let v = 'hoy'; try { v = localStorage.getItem('os.view') || 'hoy'; } catch {}
-  if (v === 'empresa' && S.me.user.role !== 'admin') v = 'hoy';
+  $('#sideWho').innerHTML = `Conectado como <b>${esc(S.me.user.name)}</b>`;
+  $('#avaBtn').hidden = false;
+  if (isAdmin()) S.scope = 'all';
+  // Martin's home is the team view; reps start where they left off.
+  let v = isAdmin() ? 'equipo' : 'hoy';
+  if (!isAdmin()) { try { v = localStorage.getItem('os.view') || 'hoy'; } catch {} }
+  if (!views().includes(v) && v !== 'ayuda') v = isAdmin() ? 'equipo' : 'hoy';
   let seen = null; try { seen = localStorage.getItem('os.tour'); } catch {}
-  if (!seen) v = 'hoy';
+  if (!seen) v = isAdmin() ? 'equipo' : 'hoy';
   go(v);
   if (!seen) setTimeout(() => startTour(), 900);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'hoy' && $('#sheetWrap').hidden) loadToday(true).then(renderHoy); });

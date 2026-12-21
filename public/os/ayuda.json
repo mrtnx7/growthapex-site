@@ -1,48 +1,254 @@
 {
-  "tour": [
-    { "view": "hoy", "sel": null, "title": "Bienvenido a GrowthApex OS 👋", "text": "Aquí lo tienes todo para vender: a quién llamar, qué decir y qué pasa después. En 1 minuto te enseño cómo funciona. Puedes volver a ver este tutorial cuando quieras desde el botón ? de arriba." },
-    { "view": "hoy", "sel": ".stats", "title": "Tu día en 4 números", "text": "Llamadas nuevas (y tu objetivo del día), conversaciones con el dueño, demos enviadas y ventas. Se actualizan solos cada vez que apuntas una llamada." },
-    { "view": "hoy", "sel": ".card.hi", "title": "Tu siguiente llamada", "text": "Arriba siempre tienes el negocio que toca: el detalle para abrir (reseñas, nota), el nombre del dueño si lo sabemos y el botón para llamar. Antes de marcar, abre la demo y comprueba que carga." },
-    { "view": "hoy", "sel": ".outcomes", "title": "Después de cada llamada, un toque", "text": "Elige qué ha pasado. La app apunta todo en el CRM, programa el siguiente paso con su fecha y te pasa al siguiente negocio. “No contesta” y “Buzón de voz” se guardan con un solo toque." },
-    { "view": "hoy", "sel": "[data-o=\"demo_sent\"]", "title": "La demo, solo con su sí", "text": "Cuando el dueño acepta verla, pulsa “Le mando la demo”, pon su móvil y marca que te ha dicho que sí. Te sale el WhatsApp ya escrito para mandarlo en menos de 2 minutos. Sin ese sí no se manda nada (es la ley en España)." },
-    { "view": "hoy", "sel": "[data-o=\"yes\"]", "title": "¡Sí! Cerrar la venta", "text": "Aquí cierras: eliges una o varias páginas, el plan y si firma hoy (primer mes de regalo). Rellenas los datos de la factura y se lo mandas a Martin. Te sale el resumen con los datos de pago listo para el cliente." },
-    { "view": "hoy", "sel": "[data-o=\"dnc\"]", "title": "“No me llaméis más”", "text": "Si alguien lo pide, pulsa este botón en ese mismo momento. Se marca para que nadie vuelva a contactarle por ningún canal y se avisa a Martin para retirar su demo." },
-    { "view": "hoy", "sel": "#searchBtn", "title": "Te devuelven la llamada", "text": "Con la lupa buscas cualquier negocio por nombre o teléfono y lo abres al momento." },
-    { "view": "clientes", "sel": "#tabs [data-v=\"clientes\"]", "title": "Clientes", "text": "Cada venta pasa por aquí: primer pago, onboarding, revisión, publicada, día 7 y día 30. Cada paso trae su mensaje listo para copiar. Arriba ves las demos en cuenta atrás de 7 días." },
-    { "view": "numeros", "sel": "#tabs [data-v=\"numeros\"]", "title": "Tus números", "text": "Lo cobrado contra tu objetivo del mes, tu comisión y en qué paso se te escapan las ventas, con un consejo para mejorarlo." },
-    { "view": "guion", "sel": "#tabs [data-v=\"guion\"]", "title": "El guion, siempre a mano", "text": "Todo el manual: apertura, objeciones, WhatsApps y respuestas a clientes. Busca una palabra (“caro”, “socio”) y se rellena con el negocio que tienes abierto." },
-    { "view": "hoy", "sel": "#helpBtn", "title": "¿Dudas? Pregúntale a Ava", "text": "En el botón ? tienes las preguntas frecuentes y a Ava, que te responde sobre la app y el manual en cualquier momento. Y para algo que solo puede decidir Martin, usa “Avisar a Martin” en el lead. ¡A por ello! 💪" }
-  ],
-  "faq": [
-    { "g": "Empezar", "q": "¿Cómo entro en la app?", "a": "Entra en growthapex.ai/os, pon tu correo y escribe el código que te llega por email. La sesión dura 2 semanas en ese dispositivo. Solo pueden entrar los correos que ha dado de alta Martin." },
-    { "g": "Empezar", "q": "¿Puedo tenerla como una app en el móvil?", "a": "Sí. En iPhone: abre growthapex.ai/os en Safari, botón Compartir y “Añadir a pantalla de inicio”. En Android: en Chrome, menú ⋮ y “Añadir a pantalla de inicio” o “Instalar app”." },
-    { "g": "Empezar", "q": "¿De dónde salen los negocios a los que llamo?", "a": "La app te asigna leads sola, unos 20 cada vez, y te da más cuando se te acaban. Van ordenados por tamaño de ticket (clínicas y despachos primero). Por la tarde, los lunes y hasta el 7 de enero van primero los oficios, porque las peluquerías están a tope o cerradas. Los leads de tu compañero no te salen." },
-    { "g": "Empezar", "q": "¿En qué orden llamo?", "a": "De arriba abajo. Primero salen los seguimientos que tocan ya (🔁), después los nuevos y al final los seguimientos de más tarde. Si un negocio no te encaja ahora, pulsa “Saltar” y sigue en la lista." },
-    { "g": "Llamadas", "q": "No contesta, ¿qué hago?", "a": "Pulsa “No contesta”. La app programa el siguiente intento a otra hora (si llamaste por la mañana, mañana por la tarde, y al revés). Los 3 primeros días, un intento al día; después, uno por semana. A los 8 intentos sin respuesta se cierra el lead." },
-    { "g": "Llamadas", "q": "¿Dejo buzón de voz siempre?", "a": "No, uno solo por negocio. Pulsa “Buzón de voz” y a los 2 días te saldrá para llamar con la apertura: “Os dejé un mensaje sobre la web que os hemos preparado. ¿Te la paso por WhatsApp?”." },
-    { "g": "Llamadas", "q": "Me coge un empleado o la recepcionista", "a": "Pregúntale su nombre, el del dueño y la mejor hora. Pulsa “Recepción”, apunta los dos nombres y elige cuándo vuelves a llamar. La próxima vez la app te recuerda saludarle por su nombre. Si te deja mandar el enlace por WhatsApp para el dueño, márcalo ahí." },
-    { "g": "Llamadas", "q": "Está ocupado y me dice que le llame luego", "a": "Pulsa “Llamar más tarde” y elige la hora exacta que habéis quedado. Te saldrá arriba en tu lista a esa hora." },
-    { "g": "Llamadas", "q": "¿A qué horas llamo?", "a": "Peluquerías y barberías de 10:00 a 12:30 o a primera hora de la tarde; los lunes muchas cierran, así que ese día oficios. De 14:00 a 16:30 no se llama (los dueños comen). Nunca antes de las 9:00 ni después de las 21:00. La franja de arriba de “Hoy” te lo recuerda." },
-    { "g": "Demo y WhatsApp", "q": "¿Cuándo puedo mandar un WhatsApp?", "a": "Solo cuando te han dicho que sí en la llamada. En España no se puede mandar WhatsApp ni correo comercial sin permiso. Por eso el botón verde de WhatsApp solo aparece cuando el negocio ha dado permiso." },
-    { "g": "Demo y WhatsApp", "q": "El número es un fijo, ¿cómo mando la demo?", "a": "Pregunta “¿A qué móvil te la mando para que la veas?”. En “Le mando la demo”, escribe ese móvil en “Móvil para el WhatsApp” y se guarda en el CRM." },
-    { "g": "Demo y WhatsApp", "q": "El negocio aún no tiene demo", "a": "No digas que está hecha. Di: “Si te parece, te la preparamos hoy mismo y te la mandamos”, apunta el sí y avisa a Martin con “Avisar a Martin”." },
-    { "g": "Demo y WhatsApp", "q": "¿Qué es la cuenta atrás de 7 días?", "a": "Las demos se quedan publicadas 7 días desde que se mandan; si no firman, se retiran (no dejamos webs con el nombre de un negocio sin su permiso). La app avisa a Martin el día 7. Úsalo con calma: “Te la dejo hasta el viernes por si se la quieres enseñar a tu socio”." },
-    { "g": "Cierre y cobro", "q": "Me han dicho que sí, ¿qué hago?", "a": "Si era la de una página, primero enséñale la versión completa (paso 9b, una sola vez). Luego pulsa “¡Sí! Cerrar venta”, elige lo que compra y el plan, marca el regalo si firma hoy y rellena los datos de la factura. Al enviarlo, Martin lo recibe y a ti te sale el resumen con los datos de pago para mandárselo al cliente." },
-    { "g": "Cierre y cobro", "q": "Me faltan datos de la factura", "a": "Envíalo igualmente. Martin verá qué falta (por ejemplo el NIF). Pídeselo al cliente por WhatsApp y pásaselo a Martin." },
-    { "g": "Cierre y cobro", "q": "¿Cuándo marco el primer pago?", "a": "Solo cuando Martin te confirme que el dinero ha entrado, no cuando el cliente diga que lo ha mandado. Lo marcas en Clientes con “Primer pago recibido”." },
-    { "g": "Cierre y cobro", "q": "¿El precio lleva IVA?", "a": "En España todos los precios son sin IVA y el IVA va aparte: 500 € + IVA de alta (una página), ~1.000 € + IVA (varias) y 69 € + IVA al mes. A Reino Unido y EE. UU. no se les cobra IVA." },
-    { "g": "Cierre y cobro", "q": "¿Qué es el regalo de firmar hoy?", "a": "Si firman el mismo día que ven la demo, el primer mes de cuota es un regalo. Solo para el plan mensual y solo ese día. Nunca lo llames descuento." },
-    { "g": "Cierre y cobro", "q": "Me piden un descuento", "a": "No hay descuentos. Reduce lo que vendes (la de una página), compáralo con un cliente nuevo al mes o traduce la cuota (poco más de 2 € al día). Si insisten mucho, “Avisar a Martin”." },
-    { "g": "Después de la venta", "q": "¿Qué pasos lleva un cliente?", "a": "Acuerdo enviado → primer pago → onboarding → revisión → segundo pago y publicada → seguimiento del día 7 (reseña y referidos) → llamada del día 30. En Clientes cada paso tiene su botón y su mensaje listo para copiar." },
-    { "g": "Después de la venta", "q": "El cliente quiere tienda online, reservas o algo más grande", "a": "Apúntalo y pulsa “Avisar a Martin” en ese negocio. Dile al cliente: “Lo consulto y te digo hoy mismo”." },
-    { "g": "Números y comisión", "q": "¿Cómo se calcula mi comisión?", "a": "El 20 % del alta de cada web, y se paga cuando el cliente ha pagado los dos pagos. En “Números” ves lo ganado este mes, lo que está en camino (falta el segundo pago) y lo pendiente de pagarte." },
-    { "g": "Números y comisión", "q": "¿Qué cuenta para mi objetivo?", "a": "Lo cobrado sin IVA de las altas: 5.000 € el mes 1 (18 dic – 17 ene), 10.000 € el mes 2 y 15.000 € el mes 3. Cuenta el primer pago cuando entra y el segundo cuando se publica." },
-    { "g": "Números y comisión", "q": "¿Qué cuenta como “llamada” en mis números?", "a": "Cada intento de llamada a un negocio nuevo (también los reintentos de los que no contestaron). Las llamadas de seguimiento a quien ya te habló se cuentan aparte." },
-    { "g": "Problemas", "q": "Me he equivocado de botón", "a": "Busca el negocio con la lupa y marca el resultado correcto: manda el último. Si te equivocaste en una venta o en un “No me llaméis más”, avisa a Martin para que lo corrija en el CRM." },
-    { "g": "Problemas", "q": "Me sale “Este lead es de…”", "a": "Ese negocio lo lleva tu compañero. No le llames; si te ha devuelto la llamada a ti, pásale el aviso a quien lo lleva." },
-    { "g": "Problemas", "q": "Me sale un error o “No se pudo hablar con Notion”", "a": "Espera unos segundos y vuelve a intentarlo. Si sigue, avisa a Martin por WhatsApp con una captura." },
-    { "g": "Problemas", "q": "No me quedan llamadas", "a": "Si es pronto, avisa a Martin: hace falta verificar más leads. Mientras, repasa Clientes y los seguimientos de mañana." },
-    { "g": "Reglas", "q": "Alguien dice “no me llaméis más”", "a": "Di: “Perfecto, lo apunto ahora mismo. Disculpa la molestia y que vaya muy bien.” Cuelga y pulsa “No me llaméis más” en ese mismo minuto. Nunca más se contacta por ningún canal." },
-    { "g": "Reglas", "q": "¿Qué no se hace nunca?", "a": "Descuentos, prometer clientes o posiciones en Google, usar el nombre de Martin con clientes, mandar correos o WhatsApps sin permiso en España y decir que una demo está hecha si no lo está." }
-  ]
+ "tour": [
+  {
+   "view": "hoy",
+   "sel": null,
+   "title": "Bienvenido a GrowthApex OS 👋",
+   "text": "Aquí lo tienes todo para vender: a quién llamar, qué decir y qué pasa después. En 1 minuto te enseño cómo funciona. Puedes volver a ver este tutorial cuando quieras desde el botón ? de arriba."
+  },
+  {
+   "view": "hoy",
+   "sel": ".stats",
+   "title": "Tu día en 4 números",
+   "text": "Llamadas nuevas (y tu objetivo del día), conversaciones con el dueño, demos enviadas y ventas. Debajo, la clasificación del equipo de hoy y del mes."
+  },
+  {
+   "view": "hoy",
+   "sel": ".card.hi",
+   "title": "Tu siguiente llamada",
+   "text": "Arriba siempre tienes el negocio que toca: el detalle para abrir (reseñas, nota), el nombre del dueño si lo sabemos y el botón para llamar. Antes de marcar, abre la demo y comprueba que carga."
+  },
+  {
+   "view": "hoy",
+   "sel": ".outcomes",
+   "title": "Después de cada llamada, un toque",
+   "text": "Elige qué ha pasado. La app apunta todo en el CRM, programa el siguiente paso con su fecha y te pasa al siguiente negocio. Si está interesado pero no tiene tiempo, “Demo agendada” con día y hora. Si dice que no, eliges el motivo con un toque."
+  },
+  {
+   "view": "hoy",
+   "sel": "[data-o=\"demo_sent\"]",
+   "title": "La demo, solo con su sí",
+   "text": "Cuando el dueño acepta verla, pulsa “Le mando la demo”, pon su móvil y marca que te ha dicho que sí. Te sale el WhatsApp ya escrito para mandarlo en menos de 2 minutos. Sin ese sí no se manda nada (es la ley en España)."
+  },
+  {
+   "view": "hoy",
+   "sel": "[data-o=\"yes\"]",
+   "title": "¡Sí! Cerrar la venta",
+   "text": "Aquí cierras: eliges una o varias páginas, el plan y si firma hoy (primer mes de regalo). Rellenas los datos de la factura y se lo mandas a Martin. Te sale el resumen con los datos de pago listo para el cliente."
+  },
+  {
+   "view": "hoy",
+   "sel": "[data-o=\"dnc\"]",
+   "title": "“No me llaméis más”",
+   "text": "Si alguien lo pide, pulsa este botón en ese mismo momento. Se marca para que nadie vuelva a contactarle por ningún canal y se avisa a Martin para retirar su demo."
+  },
+  {
+   "view": "hoy",
+   "sel": "#searchBtn",
+   "title": "Te devuelven la llamada",
+   "text": "Con la lupa buscas cualquier negocio por nombre o teléfono y lo abres al momento."
+  },
+  {
+   "view": "pipeline",
+   "sel": "[data-v=\"pipeline\"]",
+   "title": "Pipeline",
+   "text": "Todos tus leads por etapa, como un tablero: por llamar, en conversación, demo agendada, vio la demo, lo piensa, sí sin pagar, pagado y publicada. Los atrasados salen arriba en rojo. Toca uno para abrirlo."
+  },
+  {
+   "view": "clientes",
+   "sel": "[data-v=\"clientes\"]",
+   "title": "Clientes",
+   "text": "Cada venta pasa por aquí: pago recibido, llamada de ajustes, publicada, día 7 y día 30. Cada paso trae su mensaje listo para copiar. Arriba ves las demos en cuenta atrás de 7 días."
+  },
+  {
+   "view": "numeros",
+   "sel": "[data-v=\"numeros\"]",
+   "title": "Tus números",
+   "text": "Lo cobrado contra tu objetivo del mes, tu comisión y en qué paso se te escapan las ventas, con un consejo para mejorarlo."
+  },
+  {
+   "view": "guion",
+   "sel": "[data-v=\"guion\"]",
+   "title": "El guion, siempre a mano",
+   "text": "Todo el manual: apertura, objeciones, WhatsApps y respuestas a clientes. Busca una palabra (“caro”, “socio”) y se rellena con el negocio que tienes abierto."
+  },
+  {
+   "view": "hoy",
+   "sel": "#avaBtn",
+   "title": "¿Dudas? Pregúntale a Ava 🤖",
+   "text": "Ava vive en esta burbuja, en todas las pantallas: te responde sobre la app y el manual en cualquier momento. Las preguntas frecuentes y este tutorial están en Ayuda (?). Y para algo que solo puede decidir Martin, usa “Avisar a Martin” en el lead. ¡A por ello! 💪"
+  }
+ ],
+ "faq": [
+  {
+   "g": "Empezar",
+   "q": "¿Cómo entro en la app?",
+   "a": "Entra en growthapex.ai/os, pon tu correo y escribe el código que te llega por email. La sesión dura 2 semanas en ese dispositivo. Solo pueden entrar los correos que ha dado de alta Martin."
+  },
+  {
+   "g": "Empezar",
+   "q": "¿Puedo tenerla como una app en el móvil?",
+   "a": "Sí. En iPhone: abre growthapex.ai/os en Safari, botón Compartir y “Añadir a pantalla de inicio”. En Android: en Chrome, menú ⋮ y “Añadir a pantalla de inicio” o “Instalar app”."
+  },
+  {
+   "g": "Empezar",
+   "q": "¿De dónde salen los negocios a los que llamo?",
+   "a": "La app te asigna leads sola, unos 20 cada vez, y te da más cuando se te acaban. Van ordenados por tamaño de ticket (clínicas y despachos primero). Por la tarde, los lunes y hasta el 7 de enero van primero los oficios, porque las peluquerías están a tope o cerradas. Los leads de tu compañero no te salen."
+  },
+  {
+   "g": "Empezar",
+   "q": "¿En qué orden llamo?",
+   "a": "De arriba abajo. Primero salen los seguimientos que tocan ya (🔁), después los nuevos y al final los seguimientos de más tarde. Si un negocio no te encaja ahora, pulsa “Saltar” y sigue en la lista."
+  },
+  {
+   "g": "Llamadas",
+   "q": "No contesta, ¿qué hago?",
+   "a": "Pulsa “No contesta”. La app programa el siguiente intento a otra hora (si llamaste por la mañana, mañana por la tarde, y al revés). Los 3 primeros días, un intento al día; después, uno por semana. A los 8 intentos sin respuesta se cierra el lead."
+  },
+  {
+   "g": "Llamadas",
+   "q": "¿Dejo buzón de voz siempre?",
+   "a": "No, uno solo por negocio. Pulsa “Buzón de voz” y a los 2 días te saldrá para llamar con la apertura: “Os dejé un mensaje sobre la web que os hemos preparado. ¿Te la paso por WhatsApp?”."
+  },
+  {
+   "g": "Llamadas",
+   "q": "Me coge un empleado o la recepcionista",
+   "a": "Pregúntale su nombre, el del dueño y la mejor hora. Pulsa “Recepción”, apunta los dos nombres y elige cuándo vuelves a llamar. La próxima vez la app te recuerda saludarle por su nombre. Si te deja mandar el enlace por WhatsApp para el dueño, márcalo ahí."
+  },
+  {
+   "g": "Llamadas",
+   "q": "Está ocupado y me dice que le llame luego",
+   "a": "Pulsa “Llamar más tarde” y elige la hora exacta que habéis quedado. Te saldrá arriba en tu lista a esa hora."
+  },
+  {
+   "g": "Llamadas",
+   "q": "¿A qué horas llamo?",
+   "a": "Peluquerías y barberías de 10:00 a 12:30 o a primera hora de la tarde; los lunes muchas cierran, así que ese día oficios. De 14:00 a 16:30 no se llama (los dueños comen). Nunca antes de las 9:00 ni después de las 21:00. La franja de arriba de “Hoy” te lo recuerda."
+  },
+  {
+   "g": "Llamadas",
+   "q": "Me ha contestado un WhatsApp o un correo",
+   "a": "Llámale en menos de 1 minuto. Una respuesta es atención y se enfría enseguida. Llama en vez de escribir."
+  },
+  {
+   "g": "Llamadas",
+   "q": "El dueño dice que no necesita web",
+   "a": "Mira en el Guion “Por qué necesitan una web (aunque crean que no)”: clientes nuevos que comparan en Google, la web que trabaja cuando tú no, las reseñas que nadie ve. Elige uno, dilo corto y vuelve a pedir que la vea."
+  },
+  {
+   "g": "Demo y WhatsApp",
+   "q": "¿Cuándo puedo mandar un WhatsApp?",
+   "a": "Solo cuando te han dicho que sí en la llamada. En España no se puede mandar WhatsApp ni correo comercial sin permiso. Por eso el botón verde de WhatsApp solo aparece cuando el negocio ha dado permiso."
+  },
+  {
+   "g": "Demo y WhatsApp",
+   "q": "El número es un fijo, ¿cómo mando la demo?",
+   "a": "Pregunta “¿A qué móvil te la mando para que la veas?”. En “Le mando la demo”, escribe ese móvil en “Móvil para el WhatsApp” y se guarda en el CRM."
+  },
+  {
+   "g": "Demo y WhatsApp",
+   "q": "El negocio aún no tiene demo",
+   "a": "No digas que está hecha. Di: “Si te parece, te la preparamos hoy mismo y te la mandamos”, apunta el sí y avisa a Martin con “Avisar a Martin”."
+  },
+  {
+   "g": "Demo y WhatsApp",
+   "q": "¿Qué es la cuenta atrás de 7 días?",
+   "a": "Las demos se quedan publicadas 7 días desde que se mandan; si no firman, se retiran (no dejamos webs con el nombre de un negocio sin su permiso). La app avisa a Martin el día 7. Úsalo con calma: “Te la dejo hasta el viernes por si se la quieres enseñar a tu socio”."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "Me han dicho que sí, ¿qué hago?",
+   "a": "Si era la de una página, primero enséñale la versión completa (paso 9b, una sola vez). Luego pulsa “¡Sí! Cerrar venta”, elige lo que compra y el plan, marca el regalo si firma hoy y rellena los datos de la factura. Al enviarlo, Martin lo recibe y a ti te sale el resumen con los datos de pago para mandárselo al cliente. Se paga todo al firmar."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "Me faltan datos de la factura",
+   "a": "Envíalo igualmente. Martin verá qué falta (por ejemplo el NIF). Pídeselo al cliente por WhatsApp y pásaselo a Martin."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "¿Cuándo marco el pago?",
+   "a": "Solo cuando Martin te confirme que el dinero ha entrado, no cuando el cliente diga que lo ha mandado. Lo marcas en Clientes con “Pago recibido” y en ese momento propones la llamada de ajustes."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "¿El precio lleva IVA?",
+   "a": "En España todos los precios son sin IVA y el IVA va aparte: 500 € + IVA de alta (una página), ~1.000 € + IVA (varias) y 69 € + IVA al mes. El alta se paga entera al firmar. A Reino Unido y EE. UU. no se les cobra IVA."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "¿Qué es el regalo de firmar hoy?",
+   "a": "Si firman el mismo día que ven la demo, el primer mes de cuota es un regalo. Solo para el plan mensual y solo ese día. Nunca lo llames descuento."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "Me piden un descuento",
+   "a": "No hay descuentos. Reduce lo que vendes (la de una página), compáralo con un cliente nuevo al mes o traduce la cuota (poco más de 2 € al día). Si insisten mucho, “Avisar a Martin”."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "¿Qué cambios incluye la cuota?",
+   "a": "La llamada de ajustes al empezar va con el alta. Después, la cuota incluye hasta 5 cambios al mes en lo que ya tiene la web: precios, fotos, horarios, servicios o textos, hechos en 48 h. Algo nuevo (otra página, reservas, tienda) se presupuesta aparte: “Avisar a Martin”."
+  },
+  {
+   "g": "Cierre y cobro",
+   "q": "¿Por qué se paga todo al principio?",
+   "a": "Porque ya han visto su web antes de pagar: no compran una promesa. En cuanto entra el pago hacemos la llamada de ajustes y la publicamos ese mismo día. Si dicen “no me fío”, usa esa respuesta del guion."
+  },
+  {
+   "g": "Después de la venta",
+   "q": "¿Qué pasos lleva un cliente?",
+   "a": "Acuerdo enviado → pago recibido (todo al firmar) → llamada de ajustes (cambios y dominio) → publicada ese mismo día (48 h como mucho) → seguimiento del día 7 (reseña y referidos) → llamada del día 30. En Clientes cada paso tiene su botón y su mensaje listo para copiar."
+  },
+  {
+   "g": "Después de la venta",
+   "q": "El cliente quiere tienda online, reservas o algo más grande",
+   "a": "Apúntalo y pulsa “Avisar a Martin” en ese negocio. Dile al cliente: “Lo consulto y te digo hoy mismo”."
+  },
+  {
+   "g": "Números y comisión",
+   "q": "¿Cómo se calcula mi comisión?",
+   "a": "El 20 % del alta de cada web, y la ganas en cuanto el cliente ha pagado. En “Números” ves la comisión de este mes y, si queda algo de meses anteriores sin pagarte, una línea aparte."
+  },
+  {
+   "g": "Números y comisión",
+   "q": "¿Qué cuenta para mi objetivo?",
+   "a": "Lo cobrado sin IVA de las altas que cierras tú: 5.000 € el mes 1 (18 dic – 17 ene), 10.000 € el mes 2 y 15.000 € el mes 3. Cuenta el día que entra el pago."
+  },
+  {
+   "g": "Números y comisión",
+   "q": "¿Qué cuenta como “llamada” en mis números?",
+   "a": "Cada intento de llamada a un negocio nuevo (también los reintentos de los que no contestaron). Las llamadas de seguimiento a quien ya te habló se cuentan aparte."
+  },
+  {
+   "g": "Problemas",
+   "q": "Me he equivocado de botón",
+   "a": "Busca el negocio con la lupa y marca el resultado correcto: manda el último. Si te equivocaste en una venta o en un “No me llaméis más”, avisa a Martin para que lo corrija en el CRM."
+  },
+  {
+   "g": "Problemas",
+   "q": "Me sale “Este lead es de…”",
+   "a": "Ese negocio lo lleva tu compañero. No le llames; si te ha devuelto la llamada a ti, pásale el aviso a quien lo lleva."
+  },
+  {
+   "g": "Problemas",
+   "q": "Me sale un error o “No se pudo hablar con Notion”",
+   "a": "Espera unos segundos y vuelve a intentarlo. Si sigue, avisa a Martin por WhatsApp con una captura."
+  },
+  {
+   "g": "Problemas",
+   "q": "No me quedan llamadas",
+   "a": "Si es pronto, avisa a Martin: hace falta verificar más leads. Mientras, repasa Clientes y los seguimientos de mañana."
+  },
+  {
+   "g": "Reglas",
+   "q": "Alguien dice “no me llaméis más”",
+   "a": "Di: “Perfecto, lo apunto ahora mismo. Disculpa la molestia y que vaya muy bien.” Cuelga y pulsa “No me llaméis más” en ese mismo minuto. Nunca más se contacta por ningún canal."
+  },
+  {
+   "g": "Reglas",
+   "q": "¿Qué no se hace nunca?",
+   "a": "Descuentos, prometer clientes o posiciones en Google, usar el nombre de Martin con clientes, mandar correos o WhatsApps sin permiso en España y decir que una demo está hecha si no lo está."
+  }
+ ]
 }

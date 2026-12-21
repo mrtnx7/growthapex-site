@@ -14,9 +14,10 @@ export const DS = {
 const PROSPECT = ['New', 'Needs Verification', 'Ready To Dial', 'Called — No Answer'];
 const ACTIVE = ['Conversation', 'Preview Booked', 'Preview Built', 'Preview Held', 'Offer Made'];
 const CLIENT = ['Agreement Sent', 'Deposit Paid', 'In Build', 'Client Review', 'Won — Paid'];
-const CALL_OUTCOMES = ['no_answer', 'voicemail', 'gatekeeper', 'demo_sent', 'demo_seen', 'offer', 'callback', 'yes', 'no', 'dnc', 'bad'];
-const CONNECT = ['gatekeeper', 'demo_sent', 'demo_seen', 'offer', 'callback', 'yes', 'no', 'dnc', 'bad'];
-const OWNER = ['demo_sent', 'demo_seen', 'offer', 'callback', 'yes', 'no'];
+const CALL_OUTCOMES = ['no_answer', 'voicemail', 'gatekeeper', 'demo_sent', 'demo_seen', 'demo_booked', 'offer', 'callback', 'yes', 'no', 'dnc', 'bad'];
+const CONNECT = ['gatekeeper', 'demo_sent', 'demo_seen', 'demo_booked', 'offer', 'callback', 'yes', 'no', 'dnc', 'bad'];
+const OWNER = ['demo_sent', 'demo_seen', 'demo_booked', 'offer', 'callback', 'yes', 'no'];
+export const NO_REASONS = ['Precio', 'Ya tiene web', 'No tiene tiempo', 'Mal momento', 'No le ve sentido', 'Otro'];
 const QUEUE_TARGET = 20;
 const CLAIM_BATCH = 15;
 
@@ -132,7 +133,7 @@ function banner(now) {
   if (t >= 16 * 60 + 30) return { kind: 'info', text: 'Bloque 2: oficios y quien te dijo "llámame por la tarde".' };
   if (t >= 12 * 60 + 30 && t < 13 * 60 + 30) return { kind: 'info', text: 'Seguimientos: contesta WhatsApps, llama a quien respondió y manda contratos.' };
   if (t < 10 * 60) return { kind: 'info', text: 'Calentamiento: 5 llamadas fáciles para empezar.' };
-  return { kind: 'info', text: 'Bloque 1: leads A primero. No Molestar activado.' };
+  return { kind: 'info', text: 'Bloque 1: leads A primero. Pon el móvil en No Molestar.' };
 }
 
 // "No, gracias" cycle (manual, section 4): day 2 WhatsApp, days 7/14/30 email, day 30 call, day 90 last call.
@@ -208,7 +209,7 @@ async function todayData(env, user) {
   const stats = await dayStats(env, user.name, now.date);
   const month = currentMonth(cfg.start, now.date);
   return {
-    now, banner: banner(now), due, fresh: rank(fresh, now), claimed, stats,
+    now, banner: banner(now), due, fresh: rank(fresh, now), claimed, stats, board: await board(env),
     target: { calls: month.n === 1 ? 80 : 120 },
   };
 }
@@ -309,6 +310,14 @@ async function outcome(env, user, body) {
       follow = userFollow || nextAttempt(now, 1);
       action = 'Decir el precio y pedir la decisión';
       break;
+    case 'demo_booked': {
+      if (!userFollow) return fail(400, 'Pon el día y la hora de la llamada de demo');
+      label = 'Demo agendada';
+      pipeline = 'Preview Booked';
+      follow = userFollow;
+      action = 'Llamada de demo agendada: enseñarle la web y pedir la decisión';
+      break;
+    }
     case 'offer':
       label = 'Precio dicho, lo piensa';
       pipeline = 'Offer Made';
@@ -388,7 +397,7 @@ async function outcome(env, user, body) {
   props['Notes'] = withNote(lead.notes, noteLine(user, label + (objection ? ` · objeción: ${objection}` : '') + (note ? ` · ${note}` : '')));
 
   const page = await n.updatePage(lead.id, props);
-  await logEvent(env, user, lead, o, { kind, objection });
+  await logEvent(env, user, lead, o, { kind, objection, note: o === 'no' ? clean(body.reason, 80) : undefined });
   return out({ ok: true, lead: toLead(page), followUp: follow, action });
 }
 
@@ -418,7 +427,7 @@ async function close(env, user, body) {
     `Negocio: ${lead.company}${lead.location ? ' (' + lead.location + ')' : ''}`,
     `Quién decide: ${d.owner || lead.owner || '—'}`,
     ...fields.map(([k, v]) => `${k}: ${v || 'FALTA'}`),
-    `Contratado: ${multi ? 'varias páginas' : 'una página'}, alta ${price} € + IVA (50 % al firmar, 50 % al aprobar)`,
+    `Contratado: ${multi ? 'varias páginas' : 'una página'}, alta ${price} € + IVA (todo al firmar)`,
     `Cuota: ${fee} € + IVA, plan ${planText}${sameDay ? ', primer mes de regalo (firmó el mismo día)' : ''}`,
     d.changes ? `Cambios pedidos: ${d.changes}` : '',
     lead.demo ? `Demo: ${lead.demo}` : '',
@@ -432,8 +441,8 @@ async function close(env, user, body) {
     'Plan': put.select(plan),
     'Same-Day Gift': put.check(sameDay),
     'Monthly Fee': put.num(fee),
-    'Next Follow-Up': put.date(at(workday(addDays(now.date, 1)), 10, 30)),
-    'Next Action': put.text('Confirmar firma y primer pago (comprobar con Martin que ha entrado)'),
+    'Next Follow-Up': put.date(inMinutes(120)),
+    'Next Action': put.text('Confirmar firma y pago (comprobar con Martin que ha entrado) y hacer la llamada de ajustes'),
     'Notes': withNote(lead.notes, noteLine(user, `¡SÍ! ${multi ? 'Varias páginas' : 'Una página'} ${price} € + ${fee} €/mes (${planText})${d.changes ? ' · cambios: ' + d.changes : ''}`)),
     'Calls': put.num((lead.calls || 0) + 1),
   };
@@ -458,33 +467,33 @@ async function clientAction(env, user, body) {
   let label = '', evt = null, amount = null;
   switch (a) {
     case 'deposit': {
-      amount = Number(body.amount) || Math.round((lead.price || 0) / 2);
+      amount = Number(body.amount) || (lead.price || 0);
+      const full = amount >= (lead.price || 0);
       Object.assign(props, {
         'Deposit Paid': put.check(true), 'Deposit Amount': put.num(amount), 'Deposit Date': put.date(now.date),
         'Pipeline': put.select('Deposit Paid'), 'Next Follow-Up': put.date(inMinutes(5)),
-        'Next Action': put.text('Mandar el formulario y agendar la llamada de onboarding (24 h)'),
+        'Next Action': put.text('Llamada de ajustes hoy: cambios y dominio, y publicar'),
       });
-      label = `Primer pago recibido (${amount} €)`; evt = 'deposit';
+      if (full) props['Balance Paid'] = put.check(true);
+      label = `Pago recibido (${amount} €)`; evt = 'deposit';
       break;
     }
     case 'onboarding':
-      Object.assign(props, { 'Pipeline': put.select('In Build'), 'Next Follow-Up': put.date(at(workday(addDays(now.date, 1)), 12, 0)), 'Next Action': put.text('Mandar el enlace de revisión') });
-      label = 'Onboarding hecho';
-      break;
-    case 'review':
-      Object.assign(props, { 'Pipeline': put.select('Client Review'), 'Next Follow-Up': put.date(at(workday(addDays(now.date, 1)), 12, 0)), 'Next Action': put.text('Aprobación por escrito y segundo pago') });
-      label = 'Revisión enviada';
+      Object.assign(props, { 'Pipeline': put.select('In Build'), 'Next Follow-Up': put.date(inMinutes(120)), 'Next Action': put.text('Aplicar los cambios, conectar el dominio y publicar hoy') });
+      label = 'Llamada de ajustes hecha';
       break;
     case 'live': {
-      if (!lead.depositPaid) return fail(409, 'Primero marca el primer pago');
-      amount = Math.max(0, (lead.price || 0) - (lead.depositAmount ?? Math.round((lead.price || 0) / 2)));
+      if (!lead.depositPaid) return fail(409, 'Primero marca el pago');
+      const dep = lead.depositAmount ?? Math.round((lead.price || 0) / 2);
+      amount = Math.max(0, (lead.price || 0) - dep);
       const url = clean(body.url, 300);
       Object.assign(props, {
         'Balance Paid': put.check(true), 'Live Date': put.date(now.date), 'Pipeline': put.select('Won — Paid'),
         'Next Follow-Up': put.date(at(workday(addDays(now.date, 7)), 11, 0)), 'Next Action': put.text('Día 7: cómo van las llamadas, reseña y referidos'),
       });
       if (url) props['Final Website'] = { url };
-      label = `Segundo pago y web publicada${url ? ' (' + url + ')' : ''}`; evt = 'balance';
+      label = `Web publicada${url ? ' (' + url + ')' : ''}${amount ? ` · resto cobrado ${amount} €` : ''}`; evt = amount ? 'balance' : 'live';
+      if (!amount) amount = null;
       break;
     }
     case 'day7':
@@ -536,61 +545,81 @@ async function clients(env, user, q) {
 }
 
 // ---------------- numbers ----------------
+// Since 21 Dec 2026 the set-up fee is paid in full at signing. Older deals may be 50/50.
+// Commission is earned the day the set-up is fully paid.
+const paidInFull = d => d.depositPaid && (d.balancePaid || (d.depositAmount ?? 0) >= (d.price || 0));
+const fullDate = d => (d.depositAmount ?? 0) >= (d.price || 0) ? d.depositDate : (d.liveDate || d.depositDate);
+const inRange = (day, r) => day && day >= r.start && day <= r.end;
 function revenueFrom(deals, range, rate) {
-  // cash collected (setup only, no VAT) and commission earned, per the manual: commission when both payments are in
-  let cash = 0, signedCount = 0, commission = 0, pendingCommission = 0;
+  let cash = 0, commission = 0, sales = 0;
   for (const d of deals) {
     const dep = d.depositAmount ?? Math.round((d.price || 0) / 2);
-    if (d.depositPaid && d.depositDate && d.depositDate >= range.start && d.depositDate <= range.end) cash += dep;
-    if (d.balancePaid && d.liveDate && d.liveDate >= range.start && d.liveDate <= range.end) {
-      cash += Math.max(0, (d.price || 0) - dep);
-      commission += (d.price || 0) * rate;
-      signedCount++;
-    }
-    if (d.depositPaid && !d.balancePaid) pendingCommission += (d.price || 0) * rate;
+    if (d.depositPaid && inRange(d.depositDate, range)) cash += Math.min(dep, d.price || dep);
+    if (d.balancePaid && dep < (d.price || 0) && inRange(d.liveDate, range)) cash += (d.price || 0) - dep;
+    if (paidInFull(d) && inRange(fullDate(d), range)) { commission += (d.price || 0) * rate; sales++; }
   }
-  return { cash, commission, pendingCommission, live: signedCount };
+  return { cash, commission, live: sales };
 }
+
+// Only the sales team's website deals count for goals and team numbers (Martin's own deals stay out).
+const teamOnly = (deals, cfg) => deals.filter(d => d.rep && cfg.reps.includes(d.rep));
 
 async function paidDeals(env, rep) {
   const filter = { and: [f.check('Deposit Paid'), ...(rep ? [f.repIs(rep)] : [])] };
   return (await notion(env).query(DS.crm, { filter, max: 1000 })).map(toLead);
 }
 
-async function rangeStats(env, rep, from, to) {
+async function rangeStats(env, rep, from, to, reps) {
+  const who = rep ? [rep] : (reps || []);
   const rows = await store(env).q(
-    `SELECT outcome, kind, COUNT(*) c, COUNT(DISTINCT lead_id) l, SUM(amount) a FROM events WHERE day >= ? AND day <= ? ${rep ? 'AND rep = ?' : ''} GROUP BY outcome, kind`,
-    rep ? [from, to, rep] : [from, to]);
+    `SELECT outcome, kind, COUNT(*) c, COUNT(DISTINCT lead_id) l, SUM(amount) a FROM events WHERE day >= ? AND day <= ? AND rep IN (${who.map(() => '?').join(',') || "''"}) GROUP BY outcome, kind`,
+    [from, to, ...who]);
   return summarize(rows);
+}
+
+async function unpaidAgreements(env, reps) {
+  const r = await notion(env).query(DS.crm, { filter: { and: [f.pipe('Agreement Sent'), { or: reps.map(f.repIs) }] }, max: 300 });
+  return r.map(toLead).map(l => ({ id: l.id, company: l.company, rep: l.rep, price: l.price, since: l.lastEdited }));
 }
 
 async function numbers(env, user, q) {
   const cfg = config(env);
-  const rep = user.role === 'admin' && q.get('rep') ? q.get('rep') : user.name;
+  // A rep only ever sees their own numbers. Martin sees the team, or one rep.
+  const asked = q.get('rep');
+  const rep = user.role === 'admin' ? (cfg.reps.includes(asked) ? asked : null) : user.name;
+  if (user.role !== 'admin' && !cfg.reps.includes(user.name)) return fail(403, 'Sin números');
+  const reps = rep ? [rep] : cfg.reps;
   const now = madrid(), month = currentMonth(cfg.start, now.date);
   const weekStart = addDays(now.date, -((now.weekday + 6) % 7));
-  const deals = await paidDeals(env, rep);
-  const months = salesMonths(cfg.start).map(m => ({ ...m, goal: cfg.goals[m.n - 1] || 0, ...revenueFrom(deals, m, cfg.commission) }));
+  const deals = teamOnly(await paidDeals(env, rep), cfg);
+  const mult = rep ? 1 : Math.max(1, cfg.reps.length);
+  const months = salesMonths(cfg.start).map(m => ({ ...m, goal: (cfg.goals[m.n - 1] || 0) * mult, ...revenueFrom(deals, m, cfg.commission) }));
   const [day, week, mon] = await Promise.all([
-    rangeStats(env, rep, now.date, now.date), rangeStats(env, rep, weekStart, now.date), rangeStats(env, rep, month.start, now.date),
+    rangeStats(env, null, now.date, now.date, reps), rangeStats(env, null, weekStart, now.date, reps), rangeStats(env, null, month.start, now.date, reps),
   ]);
   const daily = await store(env).q(
     `SELECT day, SUM(CASE WHEN kind = 'new' AND outcome IN (${CALL_OUTCOMES.map(() => '?').join(',')}) THEN 1 ELSE 0 END) dials,
-            SUM(CASE WHEN outcome IN (${OWNER.map(() => '?').join(',')}) THEN 1 ELSE 0 END) owner
-     FROM events WHERE rep = ? AND day >= ? GROUP BY day ORDER BY day`,
-    [...CALL_OUTCOMES, ...OWNER, rep, addDays(now.date, -13)]);
-  const allPayouts = (await store(env).q('SELECT SUM(amount) s FROM payouts WHERE rep = ?', [rep]))[0]?.s || 0;
-  const earned = deals.filter(d => d.balancePaid).reduce((s, d) => s + (d.price || 0) * cfg.commission, 0);
+            SUM(CASE WHEN outcome IN (${OWNER.map(() => '?').join(',')}) THEN 1 ELSE 0 END) owner,
+            SUM(CASE WHEN outcome = 'demo_seen' THEN 1 ELSE 0 END) seen,
+            SUM(CASE WHEN outcome = 'yes' THEN 1 ELSE 0 END) yes
+     FROM events WHERE rep IN (${reps.map(() => '?').join(',')}) AND day >= ? GROUP BY day ORDER BY day`,
+    [...CALL_OUTCOMES, ...OWNER, ...reps, addDays(now.date, -13)]);
+  const payouts = (await store(env).q(`SELECT SUM(amount) s FROM payouts WHERE rep IN (${reps.map(() => '?').join(',')})`, reps))[0]?.s || 0;
+  const earned = deals.filter(paidInFull).reduce((s, d) => s + (d.price || 0) * cfg.commission, 0);
+  const owed = Math.max(0, earned - payouts);
+  const thisMonth = months[month.n - 1]?.commission || 0;
+  const unpaid = await unpaidAgreements(env, reps);
   return out({
-    rep, month: month.n, months, today: day, week, monthStats: mon, daily,
-    commission: { earned, paid: allPayouts, owed: Math.max(0, earned - allPayouts), pending: months[0].pendingCommission, rate: cfg.commission },
-    target: { calls: month.n === 1 ? 80 : 120 },
+    rep: rep || 'Equipo', team: !rep, reps: cfg.reps, month: month.n, months, today: day, week, monthStats: mon, daily,
+    commission: { thisMonth, older: Math.max(0, owed - thisMonth), owed, rate: cfg.commission },
+    unpaid: { count: unpaid.length, amount: unpaid.reduce((a, l) => a + (l.price || 0), 0), list: unpaid },
+    target: { calls: (month.n === 1 ? 80 : 120) * reps.length },
   });
 }
 
 async function team(env, user) {
   const cfg = config(env), now = madrid(), month = currentMonth(cfg.start, now.date);
-  const deals = await paidDeals(env, null);
+  const deals = teamOnly(await paidDeals(env, null), cfg);
   const ms = salesMonths(cfg.start);
   const all = { start: ms[0].start, end: ms[2].end };
   const reps = [];
@@ -605,8 +634,11 @@ async function team(env, user) {
   }
   const total = revenueFrom(deals, all, cfg.commission).cash;
   const per = cfg.goals.reduce((acc, g, i) => (acc.push((acc[i - 1] || 0) + g * Math.max(1, cfg.reps.length)), acc), []);
+  const unpaid = user.role === 'admin' ? await unpaidAgreements(env, cfg.reps) : [];
   return out({
-    month: month.n, monthRange: month, reps, total,
+    month: month.n, monthRange: month, reps, total, unpaid,
+    teamGoal: (cfg.goals[month.n - 1] || 0) * Math.max(1, cfg.reps.length),
+    teamMonth: revenueFrom(deals, month, cfg.commission).cash,
     milestones: ms.map((m, i) => ({ by: m.end, amount: per[i] })),
   });
 }
@@ -623,12 +655,13 @@ async function company(env, user) {
     n.query(DS.inbox, { filter: { property: 'Status', select: { equals: 'Pendiente' } }, sorts: [{ timestamp: 'created_time', direction: 'descending' }], max: 100 }),
   ]);
   const s = store(env);
-  const live = deals.filter(d => d.balancePaid);
+  const live = deals.filter(d => d.liveDate || d.pipeline === 'Won — Paid');
   const active = live.filter(d => !d.cancelled);
   const mrr = active.reduce((a, d) => a + (d.monthlyFee || 69), 0);
+  const team = teamOnly(deals, cfg);
   const commissions = [];
   for (const r of cfg.reps) {
-    const earned = live.filter(d => d.rep === r).reduce((a, d) => a + (d.price || 0) * cfg.commission, 0);
+    const earned = team.filter(d => d.rep === r && paidInFull(d)).reduce((a, d) => a + (d.price || 0) * cfg.commission, 0);
     const paid = (await s.q('SELECT SUM(amount) s FROM payouts WHERE rep = ?', [r]))[0]?.s || 0;
     commissions.push({ rep: r, earned, paid, owed: Math.max(0, earned - paid) });
   }
@@ -653,17 +686,30 @@ async function company(env, user) {
     [...OWNER, since, ...CALL_OUTCOMES]);
   const ms = salesMonths(cfg.start);
   const helpQs = await s.q('SELECT ts, rep, q, ok FROM help_log ORDER BY id DESC LIMIT 12');
+  const noReasons = await s.q(`SELECT note reason, COUNT(*) c FROM events WHERE outcome = 'no' AND note IS NOT NULL AND note != '' AND day >= ? GROUP BY note ORDER BY c DESC`, [addDays(now.date, -60)]);
+  // LTV: set-up paid + monthly fees for the months they have been live (gift month and prepaid plans counted).
+  const monthsLive = d => d.liveDate ? Math.max(1, Math.ceil(daysBetween(d.liveDate, d.cancelled && d.lastEdited ? d.lastEdited.slice(0, 10) : now.date) / 30.4)) : 0;
+  const ltvOf = d => {
+    const setup = d.depositPaid ? ((d.balancePaid ? d.price : d.depositAmount) || 0) : 0;
+    const fee = d.monthlyFee || 69, m = monthsLive(d);
+    const billed = d.plan === '12 months' ? Math.ceil(m / 12) * 9 : d.plan === '6 months' ? Math.ceil(m / 6) * 5 : Math.max(0, m - (d.sameDay ? 1 : 0));
+    return setup + billed * fee;
+  };
+  const ltv = deals.map(d => ({ id: d.id, company: d.company, rep: d.rep, ltv: ltvOf(d), months: monthsLive(d), cancelled: d.cancelled })).sort((a, b) => b.ltv - a.ltv);
+  const dues = await feeDues(env, active, now);
+  const unpaid = await unpaidAgreements(env, [...cfg.reps, 'Martin']);
   return out({
     month: month.n, helpQs,
     revenue: {
-      total: revenueFrom(deals, { start: ms[0].start, end: ms[2].end }, cfg.commission).cash,
-      thisMonth: revenueFrom(deals, month, cfg.commission).cash,
+      total: revenueFrom(team, { start: ms[0].start, end: ms[2].end }, cfg.commission).cash,
+      thisMonth: revenueFrom(team, month, cfg.commission).cash,
       goalThisMonth: (cfg.goals[month.n - 1] || 0) * Math.max(1, cfg.reps.length),
     },
     mrr: { mrr, active: active.length, cancelled: live.length - active.length, live: live.length },
     commissions, offer,
     leads: { readyUnclaimed: unclaimed, readyTotal: ready.length, needsVerification: verify, avgDials: Math.round(avgDials), daysLeft: avgDials ? Math.floor(unclaimed / avgDials * 10) / 10 : null },
-    objections, hours,
+    objections, hours, noReasons, dues, unpaid,
+    ltv: { list: ltv.slice(0, 50), avg: ltv.length ? ltv.reduce((a, x) => a + x.ltv, 0) / ltv.length : null, total: ltv.reduce((a, x) => a + x.ltv, 0) },
     inbox: inbox.map(p => ({
       id: p.id, title: (p.properties.Request?.title || []).map(t => t.plain_text).join(''),
       type: p.properties.Type?.select?.name, rep: p.properties.Rep?.select?.name,
@@ -671,6 +717,59 @@ async function company(env, user) {
       amount: p.properties.Amount?.number ?? null, created: p.created_time,
     })),
   });
+}
+
+// Monthly fees: due on the go-live date each month (or every 6/12 months for prepaid plans). Martin marks them as collected.
+function addMonths(day, n) { const d = new Date(day + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); }
+async function feeDues(env, active, now) {
+  const s = store(env), horizon = addDays(now.date, 14), outList = [];
+  const paid = new Set((await s.q(`SELECT key FROM meta WHERE key LIKE 'fee:%'`)).map(r => r.key));
+  for (const d of active) {
+    if (!d.liveDate) continue;
+    const step = d.plan === '12 months' ? 12 : d.plan === '6 months' ? 6 : 1;
+    const amount = (d.monthlyFee || 69) * (step === 12 ? 9 : step === 6 ? 5 : 1);
+    for (let k = (step === 1 && d.sameDay) ? 1 : 0; k < 60; k++) {
+      const due = addMonths(d.liveDate, k * step);
+      if (due > horizon) break;
+      const key = `fee:${d.id}:${due}`;
+      if (!paid.has(key)) outList.push({ key, id: d.id, company: d.company, rep: d.rep, due, amount, overdue: due < now.date });
+    }
+  }
+  return outList.sort((a, b) => a.due.localeCompare(b.due));
+}
+
+// Pipeline: every lead someone is working, by stage.
+const PIPE_STAGES = ['Ready To Dial', 'Called — No Answer', 'Conversation', 'Preview Booked', 'Preview Held', 'Offer Made', 'Agreement Sent', 'Deposit Paid', 'In Build', 'Client Review', 'Won — Paid', 'Lost', 'Do Not Contact'];
+async function pipeline(env, user, q) {
+  const cfg = config(env);
+  const asked = q.get('rep');
+  const rep = user.role === 'admin' ? (asked && asked !== 'all' ? asked : null) : user.name;
+  const repF = rep ? [f.repIs(rep)] : [{ property: 'Rep', select: { is_not_empty: true } }];
+  const pages = await notion(env).query(DS.crm, { filter: { and: [...repF, f.anyPipe(PIPE_STAGES)] }, max: 2000 });
+  const now = Date.now();
+  const leads = pages.map(toLead).map(l => ({
+    id: l.id, company: l.company, rep: l.rep, stage: l.pipeline, country: l.country, location: l.location, phone: l.phone, demo: l.demo,
+    last: String(l.notes || '').split('\n')[0].replace(/^\d\d\/\d\d \d\d:\d\d \S+: /, '').slice(0, 120),
+    lastAt: (String(l.notes || '').match(/^(\d\d\/\d\d \d\d:\d\d)/) || [])[1] || '',
+    next: l.nextFollowUp, action: l.nextAction, price: l.price, lossReason: l.lossReason,
+    overdue: !!l.nextFollowUp && Date.parse(l.nextFollowUp.length === 10 ? l.nextFollowUp + 'T23:59:00' : l.nextFollowUp) < now,
+  }));
+  return out({ leads, reps: cfg.reps, stages: PIPE_STAGES });
+}
+
+// Live leaderboard (events only, so it is cheap): today and this month, reps only.
+async function board(env) {
+  const cfg = config(env), now = madrid(), month = currentMonth(cfg.start, now.date);
+  const rows = await store(env).q(
+    `SELECT rep, SUM(CASE WHEN day = ? AND kind = 'new' AND outcome IN (${CALL_OUTCOMES.map(() => '?').join(',')}) THEN 1 ELSE 0 END) calls,
+            SUM(CASE WHEN day = ? AND outcome = 'demo_seen' THEN 1 ELSE 0 END) seen,
+            SUM(CASE WHEN day = ? AND outcome = 'yes' THEN 1 ELSE 0 END) yes,
+            SUM(CASE WHEN outcome = 'yes' THEN 1 ELSE 0 END) monthYes,
+            SUM(CASE WHEN outcome = 'yes' THEN amount ELSE 0 END) monthSigned
+     FROM events WHERE day >= ? GROUP BY rep`,
+    [now.date, ...CALL_OUTCOMES, now.date, now.date, month.start]);
+  return cfg.reps.map(r => ({ name: r, calls: 0, seen: 0, yes: 0, monthYes: 0, monthSigned: 0, ...(rows.find(x => x.rep === r) || {}), rep: undefined }))
+    .sort((a, b) => b.monthSigned - a.monthSigned || b.calls - a.calls);
 }
 
 async function search(env, user, q) {
@@ -698,7 +797,7 @@ async function helpKnowledge(env) {
 }
 
 function helpSystem(user, k, cfg) {
-  return `Eres Ava, la ayudante del equipo comercial de GrowthApex (agencia de Alicante que vende webs a negocios locales). Ayudas a ${user.name} a usar la app GrowthApex OS y el manual de ventas.
+  return `Eres Ava, la ayudante del equipo comercial de GrowthApex (agencia española, con sede en Alicante, que vende webs a negocios locales). Ayudas a ${user.name} a usar la app GrowthApex OS y el manual de ventas.
 
 Cómo responder:
 - En español de España, tuteando, cercano y claro. Respuestas cortas: 2 a 6 frases, o pasos numerados si es un "cómo se hace". Sin rodeos.
@@ -707,10 +806,10 @@ Cómo responder:
 - No hablas con clientes ni mandas mensajes: solo ayudas al comercial.
 
 LA APP (growthapex.ai/os)
-- Pestañas: Hoy (lista de llamadas y resultado de cada llamada), Clientes (ventas tras el sí, paso a paso, y demos en cuenta atrás de 7 días), Números (cobrado vs objetivo, comisión, embudo), Equipo (progreso del equipo), Guion (manual buscable). Botón lupa: buscar negocio por nombre o teléfono. Botón ?: ayuda, tutorial y tú.
-- Resultados en Hoy: No contesta, Buzón de voz, Recepción, Llamar más tarde, Le mando la demo, Ha visto la demo, Precio dicho: lo piensa, ¡Sí! Cerrar venta, No gracias, Número malo/cerrado, No me llaméis más. También "Solo he mandado un mensaje", "Avisar a Martin" y "Saltar".
+- Pestañas: Hoy (lista de llamadas, resultado de cada llamada y clasificación del equipo), Pipeline (todos tus leads por etapa, con el siguiente paso y los atrasados primero), Clientes (ventas tras el sí, paso a paso, y demos en cuenta atrás de 7 días), Números (cobrado vs objetivo, comisión, embudo), Equipo (progreso del equipo), Guion (manual buscable). Botón lupa: buscar negocio por nombre o teléfono. Botón ?: ayuda y tutorial. Tú (Ava) estás en la burbuja 🤖 de abajo a la derecha.
+- Resultados en Hoy: No contesta, Buzón de voz, Recepción, Llamar más tarde, Le mando la demo, Ha visto la demo, Demo agendada (interesado pero sin tiempo: se pone día y hora), Precio dicho: lo piensa, ¡Sí! Cerrar venta, No gracias, Número malo/cerrado, No me llaméis más. También "Solo he mandado un mensaje", "Avisar a Martin" y "Saltar".
 - La app actualiza el CRM de Notion, programa el siguiente seguimiento y pasa al siguiente lead.
-- Objetivos: ${cfg.goals.map((g, i) => `mes ${i + 1}: ${g} €`).join(', ')} cobrados sin IVA por comercial; meses desde el ${cfg.start}. Comisión ${Math.round(cfg.commission * 100)} % del alta cuando el cliente ha pagado los dos pagos. Llamadas al día: 80 el primer mes, 120 a 150 después.
+- Objetivos: ${cfg.goals.map((g, i) => `mes ${i + 1}: ${g} €`).join(', ')} cobrados sin IVA por comercial; meses desde el ${cfg.start}. El alta se paga entera al firmar; después se hace la llamada de ajustes y la web se publica ese mismo día (48 h como mucho). La cuota incluye hasta 5 cambios al mes en lo que ya tiene la web. Comisión ${Math.round(cfg.commission * 100)} % del alta en cuanto el cliente ha pagado. Responder a cualquier lead que conteste en menos de 1 minuto. Llamadas al día: 80 el primer mes, 120 a 150 después.
 
 PREGUNTAS FRECUENTES
 ${k.faq}
@@ -802,6 +901,15 @@ export async function handleApi(req, env, user, path) {
     case 'GET numbers': return numbers(env, user, q);
     case 'GET team': return team(env, user);
     case 'GET company': return company(env, user);
+    case 'GET pipeline': return pipeline(env, user, q);
+    case 'GET board': return out({ board: await board(env) });
+    case 'POST fee-paid': {
+      if (user.role !== 'admin') return fail(403, 'Solo Martin');
+      const key = clean(body.key, 120);
+      if (!/^fee:[0-9a-f-]{32,36}:\d{4}-\d{2}-\d{2}$/.test(key)) return fail(400, 'Datos no válidos');
+      await store(env).q('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [key, String(Date.now())]);
+      return out({ ok: true });
+    }
     case 'POST inbox-done': {
       if (user.role !== 'admin') return fail(403, 'Solo Martin');
       await notion(env).updatePage(clean(body.id, 40), { 'Status': put.select('Hecho') });
