@@ -114,8 +114,50 @@ function toggleTheme() {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('os.theme', t); } catch {}
   paintTheme();
+  if (!$('#glassPanel').hidden) drawGlassPanel();
 }
 $('#themeBtn').onclick = toggleTheme; $('#sideTheme').onclick = toggleTheme;
+// ---- glass appearance: presets, sliders and tint, saved per browser
+const GLASS_PRESETS = { clear: { blur: 8, alpha: 22, sat: 150, edge: 75 }, frosted: { blur: 22, alpha: 50, sat: 130, edge: 60 }, solid: { blur: 0, alpha: 92, sat: 100, edge: 35 } };
+let GLASS = {}; try { GLASS = JSON.parse(localStorage.getItem('os.glass') || '{}'); } catch {}
+function applyGlass() {
+  const h = document.documentElement, set = (k, v) => v == null ? h.style.removeProperty(k) : h.style.setProperty(k, v);
+  set('--g-blur', GLASS.blur == null ? null : GLASS.blur + 'px');
+  set('--g-alpha', GLASS.alpha == null ? null : GLASS.alpha / 100);
+  set('--g-sat', GLASS.sat == null ? null : GLASS.sat / 100);
+  set('--g-edge', GLASS.edge == null ? null : GLASS.edge / 100);
+  if (GLASS.tint) { const n = parseInt(GLASS.tint.slice(1), 16); set('--g-tint', `${n >> 16 & 255} ${n >> 8 & 255} ${n & 255}`); } else set('--g-tint', null);
+  if (GLASS.bg) h.dataset.bg = GLASS.bg; else delete h.dataset.bg;
+  try { localStorage.setItem('os.glass', JSON.stringify(GLASS)); } catch {}
+}
+function currentGlass() {
+  const cs = getComputedStyle(document.documentElement);
+  const num = k => parseFloat(cs.getPropertyValue(k));
+  const tint = cs.getPropertyValue('--g-tint').trim().split(/\s+/).map(Number);
+  return { blur: Math.round(num('--g-blur')), alpha: Math.round(num('--g-alpha') * 100), sat: Math.round(num('--g-sat') * 100), edge: Math.round(num('--g-edge') * 100),
+    tint: GLASS.tint || '#' + tint.map(x => (x | 0).toString(16).padStart(2, '0')).join('') };
+}
+function drawGlassPanel() {
+  const p = $('#glassPanel'), c = currentGlass();
+  const row = (k, label, min, max, unit) => `<div class="gp-row"><label for="gp-${k}">${label}<span id="gpv-${k}">${c[k]}${unit}</span></label><input type="range" id="gp-${k}" min="${min}" max="${max}" value="${c[k]}"></div>`;
+  p.innerHTML = `<header><h3>🪟 Apariencia del cristal</h3><button class="icon" id="gpX" aria-label="Cerrar">✕</button></header>
+    <div class="sub" style="margin-top:4px">Ajusta el material en toda la app. Se guarda en este navegador.</div>
+    <div class="gp-preview"><span>Vista previa del cristal</span></div>
+    <div class="gp-presets">${[['clear', 'Claro'], ['frosted', 'Esmerilado'], ['solid', 'Sólido']].map(([k, l]) => `<button data-gp="${k}" class="${GLASS.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${row('blur', 'Desenfoque', 0, 40, ' px')}${row('alpha', 'Opacidad', 5, 100, ' %')}${row('sat', 'Saturación', 80, 200, ' %')}${row('edge', 'Brillo del borde', 0, 100, ' %')}
+    <div class="gp-tint"><span>Tinte del cristal</span><input type="color" id="gp-tint" value="${c.tint}"></div>
+    <div class="gp-tint"><span>Fondo</span><div class="seg-tabs" style="margin:0"><button data-bgv="" class="${!GLASS.bg ? 'on' : ''}">Aurora</button><button data-bgv="plain" class="${GLASS.bg === 'plain' ? 'on' : ''}">Liso</button></div></div>
+    <button class="btn ghost block" id="gpReset" style="margin-top:14px">Restablecer</button>`;
+  $('#gpX').onclick = () => { p.hidden = true; };
+  $$('[data-gp]', p).forEach(b => b.onclick = () => { GLASS = { ...GLASS, ...GLASS_PRESETS[b.dataset.gp], preset: b.dataset.gp }; applyGlass(); drawGlassPanel(); });
+  ['blur', 'alpha', 'sat', 'edge'].forEach(k => { const i = $('#gp-' + k); i.oninput = () => { GLASS[k] = +i.value; GLASS.preset = null; applyGlass(); $('#gpv-' + k).textContent = i.value + (k === 'blur' ? ' px' : ' %'); $$('[data-gp]', p).forEach(x => x.classList.remove('on')); }; });
+  $('#gp-tint').oninput = e => { GLASS.tint = e.target.value; applyGlass(); };
+  $$('[data-bgv]', p).forEach(b => b.onclick = () => { GLASS.bg = b.dataset.bgv || null; applyGlass(); drawGlassPanel(); });
+  $('#gpReset').onclick = () => { GLASS = {}; applyGlass(); drawGlassPanel(); };
+}
+function toggleGlass() { const p = $('#glassPanel'); if (p.hidden) { drawGlassPanel(); p.hidden = false; } else p.hidden = true; }
+$('#glassBtn').onclick = toggleGlass; $('#sideGlass').onclick = toggleGlass;
+
 paintTheme();
 
 // ---------------- Hoy ----------------
