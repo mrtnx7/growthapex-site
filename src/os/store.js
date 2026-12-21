@@ -18,6 +18,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS payouts (id INTEGER PRIMARY KEY AUTOINCREMENT, rep TEXT, amount REAL, ts INTEGER, note TEXT)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)`,
   `CREATE TABLE IF NOT EXISTS help_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, rep TEXT, q TEXT, ok INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS coach (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, rep TEXT, kind TEXT, scenario TEXT, score INTEGER, result TEXT, transcript TEXT)`,
 ];
 
 export class OsStore extends DurableObject {

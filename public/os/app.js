@@ -85,10 +85,11 @@ const ICONS = {
   empresa: '<path d="M3 21V8l9-5 9 5v13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2"/>',
 };
 ICONS.pipeline = '<rect x="3" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="4" width="5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="4" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/>';
-const LABEL = { hoy: 'Hoy', pipeline: 'Pipeline', clientes: 'Clientes', numeros: 'Números', equipo: 'Equipo', guion: 'Guion', empresa: 'Empresa' };
+ICONS.coach = '<path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+const LABEL = { hoy: 'Hoy', pipeline: 'Pipeline', clientes: 'Clientes', numeros: 'Números', equipo: 'Equipo', guion: 'Guion', empresa: 'Empresa', coach: 'Coach' };
 const isAdmin = () => S.me?.user?.role === 'admin';
 function views() {
-  return isAdmin() ? ['equipo', 'empresa', 'pipeline', 'clientes', 'numeros', 'hoy', 'guion'] : ['hoy', 'pipeline', 'clientes', 'numeros', 'equipo', 'guion'];
+  return isAdmin() ? ['equipo', 'empresa', 'pipeline', 'clientes', 'numeros', 'coach', 'hoy', 'guion'] : ['hoy', 'pipeline', 'clientes', 'numeros', 'coach', 'equipo', 'guion'];
 }
 function renderTabs() {
   const html = views().map(v => `<button data-v="${v}" class="${S.view === v ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[v]}</svg>${isAdmin() && v === 'equipo' ? 'Inicio' : LABEL[v]}</button>`).join('');
@@ -97,7 +98,7 @@ function renderTabs() {
 ['#tabs', '#sideTabs'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); }));
 function go(v) {
   S.view = v; renderTabs(); window.scrollTo(0, 0);
-  ({ hoy: viewHoy, pipeline: viewPipeline, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa, ayuda: viewAyuda })[v]();
+  ({ hoy: viewHoy, coach: viewCoach, pipeline: viewPipeline, clientes: viewClientes, numeros: viewNumeros, equipo: viewEquipo, guion: viewGuion, empresa: viewEmpresa, ayuda: viewAyuda })[v]();
   try { localStorage.setItem('os.view', v); } catch {}
 }
 
@@ -699,6 +700,104 @@ async function viewEquipo() {
       </div>
     </div>`;
   $$('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go));
+}
+
+
+// ---------------- Coach ----------------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function coachResultHtml(r, meta) {
+  const col = r.score >= 75 ? 'var(--green)' : r.score >= 50 ? 'var(--amber)' : 'var(--red)';
+  return `<div class="row" style="gap:14px;align-items:center"><div class="coach-score" style="border-color:${col};color:${col}">${r.score}</div>
+      <div><div class="eyebrow">${esc(meta || '')}</div><div style="font-weight:600">${esc(r.resumen || '')}</div></div></div>
+    ${(r.bien || []).length ? `<div class="label">Lo que has hecho bien</div>${r.bien.map(x => `<div class="tip" style="border-left-color:var(--green)">✅ ${esc(x)}</div>`).join('')}` : ''}
+    ${(r.mejorar || []).length ? `<div class="label">Qué cambiar</div>${r.mejorar.map(x => `<div class="card flat" style="margin:6px 0;padding:12px"><div class="eyebrow">${esc(x.momento || '')}</div>
+      ${x.dijo ? `<div class="small muted" style="margin-top:4px">Dijiste: “${esc(x.dijo)}”</div>` : ''}<div style="margin-top:4px"><b>Mejor:</b> ${esc(x.mejor || '')}</div></div>`).join('')}` : ''}
+    ${r.ejercicio ? `<div class="label">Ejercicio para mañana</div><div class="tip">🎯 ${esc(r.ejercicio)}</div>` : ''}`;
+}
+async function viewCoach() {
+  app.innerHTML = '<div class="loading">Cargando el coach…</div>';
+  let d;
+  try { d = await api('coach'); } catch (e) { app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (S.view !== 'coach') return;
+  S.coachSc = d.scenarios;
+  const when2 = ts => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">Entrenamiento</div><h1>Coach</h1><div class="sub">Practica con clientes simulados y sube tus llamadas reales para saber exactamente qué mejorar.</div></div></div>
+    <div class="grid2">
+      <div class="card"><h3>🎭 Practicar una llamada</h3><div class="sub">Elige un cliente. Te contesta como uno de verdad; al terminar te da la nota y qué cambiar.${SR ? ' Puedes hablar con el micro.' : ''}</div>
+        <div style="margin-top:10px">${d.scenarios.map(x => `<button class="btn ghost block" style="justify-content:space-between;margin:6px 0" data-sc="${x.k}"><span>${esc(x.t)}</span><span class="chip ${x.lvl === 'Difícil' ? 'a' : x.lvl === 'Medio' ? 'y' : 'g'}">${esc(x.lvl)}</span></button>`).join('')}</div>
+      </div>
+      <div class="card"><h3>🎧 Revisar una llamada real</h3><div class="sub">Sube la grabación (m4a, mp3 o wav, hasta 25 MB) o pega la transcripción. Avisa siempre al cliente de que la llamada se graba (el iPhone lo hace solo) y úsala solo para formación.</div>
+        <div class="field"><label>Negocio (opcional)</label><input id="cvCo" placeholder="Ej.: Barbería Lucas"></div>
+        <div class="field"><label>Grabación</label><input type="file" id="cvFile" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm"></div>
+        <div class="field"><label>…o pega la transcripción</label><textarea id="cvText" placeholder="Comercial: Hola, buenos días…"></textarea></div>
+        <div class="row" style="gap:8px"><select class="inp" id="cvLang"><option value="es">Español</option><option value="en">English</option></select><button class="btn accent grow" id="cvGo">Analizar la llamada</button></div>
+      </div>
+    </div>
+    <h2>${isAdmin() ? 'Últimos ensayos y revisiones del equipo' : 'Tu historial'}</h2>
+    <div class="card">${d.items.length ? `<table class="t">${d.items.map(x => `<tr data-ci="${x.id}" style="cursor:pointer"><td><b>${x.kind === 'practice' ? '🎭 Ensayo' : '🎧 Llamada real'}</b><div class="sub">${esc(x.scenario || '')}</div></td>${isAdmin() ? `<td>${esc(x.rep)}</td>` : ''}<td class="sub">${when2(x.ts)}</td><td class="right"><span class="chip ${x.score >= 75 ? 'g' : x.score >= 50 ? 'y' : 'a'}">${x.score}</span></td></tr>`).join('')}</table>` : '<div class="empty">Aún no hay nada. Empieza con un ensayo: 5 minutos al día marcan la diferencia.</div>'}</div>`;
+  $$('[data-sc]').forEach(b => b.onclick = () => startPractice(b.dataset.sc));
+  $$('[data-ci]').forEach(r => r.onclick = () => { const x = d.items.find(i => String(i.id) === r.dataset.ci); if (x?.result) openSheet(`<h3>${x.kind === 'practice' ? 'Ensayo' : 'Llamada real'}${isAdmin() ? ' · ' + esc(x.rep) : ''}</h3>${coachResultHtml(x.result, x.scenario)}<button class="btn ghost block" style="margin-top:12px" id="ciClose">Cerrar</button>`); $('#ciClose') && ($('#ciClose').onclick = closeSheet); });
+  $('#cvGo').onclick = async () => {
+    const f = $('#cvFile').files[0], text = $('#cvText').value.trim(), b = $('#cvGo');
+    if (!f && text.length < 80) return toast('Sube la grabación o pega la transcripción', true);
+    if (f && f.size > 25 * 1024 * 1024) return toast('El audio pasa de 25 MB', true);
+    b.disabled = true; b.textContent = f ? 'Transcribiendo y analizando…' : 'Analizando…';
+    try {
+      const body = { company: $('#cvCo').value, lang: $('#cvLang').value };
+      if (f) body.audio = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+      else body.transcript = text;
+      const r = await api('coach-review', body);
+      openSheet(`<h3>Revisión de la llamada</h3>${coachResultHtml(r.result, body.company)}<details class="acc" style="margin-top:10px"><summary>Transcripción</summary><div class="in"><div class="msg">${esc(r.transcript)}</div></div></details><button class="btn ghost block" style="margin-top:12px" id="cvClose">Cerrar</button>`);
+      $('#cvClose').onclick = () => { closeSheet(); viewCoach(); };
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false; b.textContent = 'Analizar la llamada';
+  };
+}
+function startPractice(k) {
+  const sc = S.coachSc.find(x => x.k === k);
+  const P = { k, msgs: [], speak: !!window.speechSynthesis, busy: false };
+  const lang = sc.lang === 'en' ? 'en-GB' : 'es-ES';
+  app.innerHTML = `<div class="page-head"><div><div class="eyebrow">Ensayo · ${esc(sc.lvl)}</div><h1>${esc(sc.t)}</h1><div class="sub">Tú eres el comercial. Escribe${SR ? ' o pulsa el micro y habla' : ''} como en una llamada real.</div></div>
+      <div class="row" style="gap:8px"><button class="btn sm ghost" id="pSpk">${P.speak ? '🔊 Voz activada' : '🔇 Sin voz'}</button><button class="btn sm accent" id="pEnd">Terminar y ver nota</button><button class="btn sm ghost" id="pOut">Salir</button></div></div>
+    <div class="card coach-call"><div class="chat" id="pChat"></div>
+      <form class="ask" id="pAsk">${SR ? '<button type="button" class="btn sm" id="pMic" title="Hablar">🎙️</button>' : ''}<input id="pIn" placeholder="${sc.lang === 'en' ? 'Hey [Name]…' : 'Hola, buenos días, ¿[nombre]?'}" autocomplete="off"><button class="btn accent sm" style="min-height:42px">Enviar</button></form></div>`;
+  const draw = () => { $('#pChat').innerHTML = P.msgs.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ava'}${m.typing ? ' typing' : ''}">${esc(m.content)}</div>`).join('') || '<div class="bubble ava typing">Llamando…</div>'; $('#pChat').scrollTop = 1e6; };
+  const say = t => { if (!P.speak || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g, '')); u.lang = lang; u.rate = 1.05; speechSynthesis.speak(u); };
+  const turn = async () => {
+    P.busy = true; P.msgs.push({ role: 'assistant', content: '…', typing: true }); draw();
+    let r; try { r = await api('coach-practice', { scenario: k, messages: P.msgs.filter(m => !m.typing).map(({ role, content }) => ({ role, content })) }); } catch (e) { r = {}; }
+    P.msgs.pop();
+    if (r.reply) { P.msgs.push({ role: 'assistant', content: r.reply }); say(r.reply); }
+    else toast(r.limit ? 'Por hoy ya has practicado mucho 💪' : 'El cliente no contesta ahora mismo. Prueba otra vez.', true);
+    P.busy = false; draw();
+  };
+  const send = t => { t = t.trim(); if (!t || P.busy) return; P.msgs.push({ role: 'user', content: t }); $('#pIn').value = ''; draw(); turn(); };
+  $('#pAsk').onsubmit = e => { e.preventDefault(); send($('#pIn').value); };
+  $('#pSpk').onclick = () => { P.speak = !P.speak; if (!P.speak) speechSynthesis?.cancel(); $('#pSpk').textContent = P.speak ? '🔊 Voz activada' : '🔇 Sin voz'; };
+  $('#pOut').onclick = () => { speechSynthesis?.cancel(); viewCoach(); };
+  if (SR) {
+    $('#pMic').onclick = () => {
+      const rec = new SR(); rec.lang = lang; rec.interimResults = false; rec.maxAlternatives = 1;
+      $('#pMic').textContent = '⏺️'; speechSynthesis?.cancel();
+      rec.onresult = e => send(e.results[0][0].transcript);
+      rec.onend = () => { const m = $('#pMic'); if (m) m.textContent = '🎙️'; };
+      rec.onerror = () => toast('No te he oído. Prueba otra vez o escribe.', true);
+      rec.start();
+    };
+  }
+  $('#pEnd').onclick = async () => {
+    speechSynthesis?.cancel();
+    if (P.msgs.filter(m => m.role === 'user').length < 2) return toast('Habla un poco más antes de pedir la nota', true);
+    const b = $('#pEnd'); b.disabled = true; b.textContent = 'Corrigiendo…';
+    try {
+      const r = await api('coach-score', { scenario: k, messages: P.msgs.map(({ role, content }) => ({ role, content })) });
+      openSheet(`<h3>Tu nota</h3>${coachResultHtml(r.result, sc.t)}<div class="row" style="gap:8px;margin-top:12px"><button class="btn accent grow" id="pAgain">Repetir</button><button class="btn ghost grow" id="pBack">Volver al Coach</button></div>`);
+      $('#pAgain').onclick = () => { closeSheet(); startPractice(k); };
+      $('#pBack').onclick = () => { closeSheet(); viewCoach(); };
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false; b.textContent = 'Terminar y ver nota';
+  };
+  draw(); turn();
 }
 
 // ---------------- Pipeline ----------------

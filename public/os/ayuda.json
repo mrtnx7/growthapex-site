@@ -67,6 +67,12 @@
    "text": "Lo cobrado contra tu objetivo del mes, tu comisión y en qué paso se te escapan las ventas, con un consejo para mejorarlo."
   },
   {
+   "view": "coach",
+   "sel": "[data-v=\"coach\"]",
+   "title": "Coach",
+   "text": "Practica con clientes simulados (escribiendo o con el micro) y sube tus llamadas reales: te da una nota y la frase exacta que cambiar. Martin ve los resultados del equipo."
+  },
+  {
    "view": "guion",
    "sel": "[data-v=\"guion\"]",
    "title": "El guion, siempre a mano",
@@ -80,6 +86,11 @@
   }
  ],
  "faq": [
+  {
+   "g": "La app",
+   "q": "¿Qué es el Coach?",
+   "a": "Tu entrenador. En “Practicar” eliges un cliente simulado (peluquera con prisa, barbero de Instagram, fontanero desconfiado, recepcionista…) y haces la llamada escribiendo o hablando al micro; al terminar te da una nota de 0 a 100, lo que has hecho bien y la frase exacta que mejorar. En “Revisar una llamada real” subes la grabación o la transcripción y te dice dónde se escapó la venta. Avisa siempre al cliente si grabas. 5 minutos al día marcan la diferencia."
+  },
   {
    "g": "Empezar",
    "q": "¿Cómo entro en la app?",

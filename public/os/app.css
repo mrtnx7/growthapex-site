@@ -315,3 +315,8 @@ tr.over td{color:var(--red)}
 .faq summary::after{content:"+";color:var(--muted)}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:0 0 12px;color:var(--ink2);white-space:pre-wrap}
+
+/* coach */
+.coach-score{width:64px;height:64px;border-radius:50%;border:4px solid;display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
+.coach-call{display:flex;flex-direction:column;height:min(62vh,620px);padding:0;overflow:hidden}
+.coach-call .chat{flex:1}

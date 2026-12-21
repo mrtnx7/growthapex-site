@@ -806,7 +806,7 @@ Cómo responder:
 - No hablas con clientes ni mandas mensajes: solo ayudas al comercial.
 
 LA APP (growthapex.ai/os)
-- Pestañas: Hoy (lista de llamadas, resultado de cada llamada y clasificación del equipo), Pipeline (todos tus leads por etapa, con el siguiente paso y los atrasados primero), Clientes (ventas tras el sí, paso a paso, y demos en cuenta atrás de 7 días), Números (cobrado vs objetivo, comisión, embudo), Equipo (progreso del equipo), Guion (manual buscable). Botón lupa: buscar negocio por nombre o teléfono. Botón ?: ayuda y tutorial. Tú (Ava) estás en la burbuja 🤖 de abajo a la derecha.
+- Pestañas: Hoy (lista de llamadas, resultado de cada llamada y clasificación del equipo), Pipeline (todos tus leads por etapa, con el siguiente paso y los atrasados primero), Clientes (ventas tras el sí, paso a paso, y demos en cuenta atrás de 7 días), Números (cobrado vs objetivo, comisión, embudo), Equipo (progreso del equipo), Coach (ensayos con clientes simulados y revisión de llamadas reales grabadas, con nota y qué mejorar), Guion (manual buscable). Botón lupa: buscar negocio por nombre o teléfono. Botón ?: ayuda y tutorial. Tú (Ava) estás en la burbuja 🤖 de abajo a la derecha.
 - Resultados en Hoy: No contesta, Buzón de voz, Recepción, Llamar más tarde, Le mando la demo, Ha visto la demo, Demo agendada (interesado pero sin tiempo: se pone día y hora), Precio dicho: lo piensa, ¡Sí! Cerrar venta, No gracias, Número malo/cerrado, No me llaméis más. También "Solo he mandado un mensaje", "Avisar a Martin" y "Saltar".
 - La app actualiza el CRM de Notion, programa el siguiente seguimiento y pasa al siguiente lead.
 - Objetivos: ${cfg.goals.map((g, i) => `mes ${i + 1}: ${g} €`).join(', ')} cobrados sin IVA por comercial; meses desde el ${cfg.start}. El alta se paga entera al firmar; después se hace la llamada de ajustes y la web se publica ese mismo día (48 h como mucho). La cuota incluye hasta 5 cambios al mes en lo que ya tiene la web. Comisión ${Math.round(cfg.commission * 100)} % del alta en cuanto el cliente ha pagado. Responder a cualquier lead que conteste en menos de 1 minuto. Llamadas al día: 80 el primer mes, 120 a 150 después.
@@ -846,6 +846,125 @@ async function help(env, user, body) {
   return out({ answer: null, fallback: true });
 }
 
+
+// ---------------- Coach: practice calls and reviews of real calls ----------------
+export const SCENARIOS = {
+  peluqueria: { t: 'Peluquera ocupada', lvl: 'Fácil', lang: 'es', who: 'Rocío, dueña de "Peluquería Rocío" en Elche (4,8 en Google, 160 reseñas, sin web, usa Instagram y WhatsApp). Estás con una clienta con el tinte puesto; contestas con prisa.', obj: 'Al principio tienes prisa. Si te tratan bien y te piden ver la demo por WhatsApp, aceptas. Si la ves y te gusta, preguntas el precio. Te parece algo caro pero se puede convencer si te explican bien qué incluye.' },
+  barberia: { t: 'Barbero: “con Instagram me basta”', lvl: 'Medio', lang: 'es', who: 'Javi, dueño de "Barber Javi" en Alicante (4,9, 210 reseñas, sin web, reservas por Instagram y Booksy).', obj: 'Tu objeción principal: "con Instagram y Booksy me basta". Solo cambias de idea si te explican bien lo de los clientes nuevos que buscan en Google. Si te convencen, ves la demo. Ante el precio dices "me lo pienso".' },
+  fontanero: { t: 'Fontanero desconfiado', lvl: 'Medio', lang: 'es', who: 'Paco, fontanero autónomo en San Vicente del Raspeig (4,7, 85 reseñas, sin web). Estás en una obra, con ruido.', obj: 'Desconfías: preguntas "¿de dónde habéis sacado mi número?" y "¿esto qué me va a costar?". Si te responden claro y sin rodeos, aceptas ver la demo. Dices que tu sobrino "sabe de ordenadores".' },
+  estetica: { t: 'Estética: “es caro / lo hablo con mi socia”', lvl: 'Difícil', lang: 'es', who: 'Laura, dueña de un centro de estética en Alicante con una socia (4,9, 300 reseñas, web antigua que no funciona en móvil).', obj: 'Te interesa, pero dices que es caro y que lo tienes que hablar con tu socia. Solo cierras si el comercial pregunta qué te frena, maneja el precio sin descuentos y propone hablar los tres con día y hora.' },
+  recepcion: { t: 'Recepcionista (gatekeeper)', lvl: 'Medio', lang: 'es', who: 'Marta, recepcionista de "Clínica Dental Sonrisa" en Alicante. El dueño es el Dr. Ruiz y está con un paciente.', obj: 'Proteges a tu jefe. No pasas la llamada. Si el comercial es amable, te pregunta tu nombre, explica en una frase por qué llama y te pide la mejor hora, le das la hora y el móvil del dueño para mandarle el enlace.' },
+  uk: { t: 'UK plumber (English, email first)', lvl: 'Medio', lang: 'en', who: 'Jack, owner of "Jack Hale Plumbing" in Leeds (4.8 stars, 120 reviews, no website). You got an email from GrowthApex yesterday but did not open it. You are in your van.', obj: 'You answer "Who\'s this?". If the rep opens with your name and mentions the email calmly, you listen. You ask how much it is. You say you need to think; you agree only if the rep handles it well. Speak British English.' },
+};
+const COACH_MODEL = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-4-scout-17b-16e-instruct'];
+async function aiText(env, messages, opts = {}) {
+  if (!env.AI) return null;
+  for (const model of COACH_MODEL) {
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: opts.max || 400, temperature: opts.temp ?? 0.7 });
+      const t = String(r?.response ?? r?.result?.response ?? '').trim();
+      if (t) return t;
+    } catch (e) { console.error('coach model', model, e.message); }
+  }
+  return null;
+}
+async function coachLimit(env, user, kind, max) {
+  const s = store(env), key = `coach:${kind}:${madrid().date}:${user.name}`;
+  const used = Number((await s.q('SELECT value FROM meta WHERE key = ?', [key]))[0]?.value || 0);
+  if (used >= max) return false;
+  await s.q('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [key, String(used + 1)]);
+  return true;
+}
+const coachMsgs = body => (Array.isArray(body.messages) ? body.messages : []).slice(-40)
+  .filter(x => x && (x.role === 'user' || x.role === 'assistant')).map(x => ({ role: x.role, content: clean(x.content, 800) })).filter(x => x.content);
+
+async function coachPractice(env, user, body) {
+  const sc = SCENARIOS[body.scenario];
+  if (!sc) return fail(400, 'Elige un caso');
+  if (!(await coachLimit(env, user, 'turn', 400))) return out({ reply: null, limit: true });
+  const msgs = coachMsgs(body);
+  const es = sc.lang === 'es';
+  const system = `${es ? 'Haces de cliente en un ensayo de llamada en frío para formar a un comercial.' : 'You play a prospect in a cold-call practice session to train a sales rep.'}
+${es ? 'Quién eres' : 'Who you are'}: ${sc.who}
+${es ? 'Cómo te comportas' : 'How you behave'}: ${sc.obj}
+${es ? 'Contexto: el comercial es de GrowthApex, una agencia española que ya ha hecho una web de muestra para tu negocio y quiere enseñártela. Precio real: 500 € + IVA de alta (todo al firmar, publicada el mismo día) y 69 € + IVA al mes, sin permanencia.' : 'Context: the rep is from GrowthApex, a Spanish agency that already built a demo website for your business. Price: a one-off setup fee plus a monthly fee, cancel anytime.'}
+${es ? `Reglas:
+- Hablas como por teléfono: frases cortas (1 a 3), naturales, en español de España coloquial. Nada de listas ni de explicar que eres una IA.
+- Reacciona a lo que dice el comercial. Si es pesado, suena a vendedor o no responde a lo que preguntas, te enfrías y puedes colgar ("Mira, no me interesa, adiós").
+- No se lo pongas fácil, pero sé justo: si lo hace bien, avanza.
+- Si el comercial pide la decisión y te ha convencido, di que sí. Si no, da tu objeción.
+- Escribe solo lo que dices tú, sin acotaciones largas (como mucho una muy corta entre paréntesis, por ejemplo "(ruido de secador)").` : `Rules:
+- Talk like on the phone: short (1 to 3 sentences), natural British English. No lists, never say you are an AI.
+- React to what the rep says. If they sound pushy or salesy, you cool down and may hang up.
+- Don't make it easy, but be fair: if they do it well, move forward.
+- Write only what you say.`}`;
+  const first = msgs.length === 0;
+  const messages = [{ role: 'system', content: system }, ...(first ? [{ role: 'user', content: es ? '(Suena el teléfono. Descuelgas.)' : '(The phone rings. You pick up.)' }] : msgs)];
+  const reply = await aiText(env, messages, { max: 160, temp: 0.8 });
+  if (!reply) return out({ reply: null });
+  return out({ reply: reply.replace(/^["“]|["”]$/g, '') });
+}
+
+function coachRubric(k, lang) {
+  return `Eres el coach de ventas de GrowthApex. Evalúas llamadas en frío de comerciales que venden webs (alta 500 € + IVA, todo al firmar, publicada el mismo día; 69 € + IVA al mes; sin permanencia; nunca descuentos). Sé directo, concreto y útil, como un buen jefe de ventas: reconoce lo bueno y di exactamente qué cambiar, con la frase mejor.
+
+La estructura que deben seguir (del guion oficial):
+${lang === 'en' ? 'Reino Unido/EE. UU.: abrir solo con el nombre ("Hey [Name]."), mencionar el correo de ayer o anteayer y callar, "I hate calling out of the blue…", el detalle de que no tienen web en Google, la frase de baja una vez, que abran la demo, reacción, precio claro, pedir la decisión.' : 'España: 1 apertura por el nombre del dueño; 2 quién eres + es una llamada comercial + frase de baja + "¿me das 20 segundos?"; 3 el detalle concreto (reseñas, sin web) y pausa; 4 puente; 5 el regalo y pedir permiso para mandarla por WhatsApp; 6 que la abra mientras habláis; 7 su reacción y qué cambiaría; 8 el precio dicho claro y en una frase; 9 pedir la decisión; 10 despedida con siguiente paso y fecha.'}
+Reglas clave: frases cortas, pausas, tono tranquilo, siempre un siguiente paso con fecha, objeciones con los 4 movimientos (darle la razón, preguntar, responder corto, volver a pedir), nunca descuentos ni prometer resultados.
+
+Extracto del guion (para citar frases buenas):
+${k.guion.slice(0, 9000)}
+
+Responde SOLO con un JSON válido, sin texto alrededor, con esta forma:
+{"score": número 0-100, "resumen": "1-2 frases", "bien": ["2-3 cosas concretas que hizo bien"], "mejorar": [{"momento": "qué paso del guion", "dijo": "lo que dijo (cita corta o resumen)", "mejor": "la frase exacta que debería decir"}], "ejercicio": "un ejercicio concreto de 5 minutos para mañana"}
+Pon 2 a 4 elementos en "mejorar", los que más ventas le están costando primero. Todo en español de España.`;
+}
+function parseJSON(t) {
+  if (!t) return null;
+  const m = t.match(/\{[\s\S]*\}/);
+  try { return JSON.parse(m ? m[0] : t); } catch { return null; }
+}
+async function coachEvaluate(env, user, kind, scenario, transcript, lang) {
+  const k = await helpKnowledge(env);
+  const raw = await aiText(env, [{ role: 'system', content: coachRubric(k, lang) }, { role: 'user', content: `${kind === 'practice' ? 'Ensayo con cliente simulado' : 'Llamada real'}${scenario ? ' (' + scenario + ')' : ''}. Transcripción:\n\n${transcript}` }], { max: 900, temp: 0.2 });
+  const r = parseJSON(raw);
+  if (!r) return null;
+  r.score = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0)));
+  await store(env).q('INSERT INTO coach (ts, rep, kind, scenario, score, result, transcript) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [Date.now(), user.name, kind, scenario || '', r.score, JSON.stringify(r), transcript.slice(0, 20000)]);
+  return r;
+}
+async function coachScore(env, user, body) {
+  const sc = SCENARIOS[body.scenario];
+  const msgs = coachMsgs(body);
+  if (msgs.filter(m => m.role === 'user').length < 2) return fail(400, 'Habla un poco más antes de pedir la nota');
+  if (!(await coachLimit(env, user, 'eval', 40))) return fail(429, 'Por hoy ya has pedido muchas notas');
+  const transcript = msgs.map(m => `${m.role === 'user' ? 'COMERCIAL' : 'CLIENTE'}: ${m.content}`).join('\n');
+  const r = await coachEvaluate(env, user, 'practice', sc?.t, transcript, sc?.lang);
+  return r ? out({ result: r }) : fail(503, 'El coach no está disponible ahora mismo. Prueba en un minuto.');
+}
+async function coachReview(env, user, body) {
+  if (!(await coachLimit(env, user, 'eval', 40))) return fail(429, 'Por hoy ya has pedido muchas revisiones');
+  let transcript = clean(body.transcript, 20000);
+  if (!transcript && body.audio) {
+    if (!env.AI) return fail(503, 'No se puede transcribir ahora mismo');
+    const b64 = String(body.audio).replace(/^data:[^,]+,/, '');
+    if (b64.length > 34_000_000) return fail(413, 'El audio es demasiado grande (máximo unos 25 MB)');
+    try {
+      const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64, ...(body.lang === 'en' ? { language: 'en' } : { language: 'es' }) });
+      transcript = String(r?.text || '').trim();
+    } catch (e) { console.error('whisper', e.message); return fail(502, 'No he podido transcribir ese audio. Prueba con otro formato (m4a, mp3 o wav) o pega la transcripción.'); }
+  }
+  if (transcript.length < 80) return fail(400, 'Sube la grabación o pega la transcripción de la llamada');
+  const r = await coachEvaluate(env, user, 'review', clean(body.company, 80), transcript, body.lang === 'en' ? 'en' : 'es');
+  return r ? out({ result: r, transcript }) : fail(503, 'El coach no está disponible ahora mismo. Prueba en un minuto.');
+}
+async function coachList(env, user) {
+  const rows = user.role === 'admin'
+    ? await store(env).q('SELECT id, ts, rep, kind, scenario, score, result FROM coach ORDER BY id DESC LIMIT 40')
+    : await store(env).q('SELECT id, ts, rep, kind, scenario, score, result FROM coach WHERE rep = ? ORDER BY id DESC LIMIT 20', [user.name]);
+  return out({ items: rows.map(r => ({ ...r, result: parseJSON(r.result) })), scenarios: Object.entries(SCENARIOS).map(([k, v]) => ({ k, t: v.t, lvl: v.lvl, lang: v.lang })) });
+}
 
 // ---------------- release: the automatic part of the Spain compliance gate ----------------
 // Martin's decision (19 Dec 2026): public business phone from the Google listing + not in the Do Not Contact
@@ -902,6 +1021,10 @@ export async function handleApi(req, env, user, path) {
     case 'GET team': return team(env, user);
     case 'GET company': return company(env, user);
     case 'GET pipeline': return pipeline(env, user, q);
+    case 'GET coach': return coachList(env, user);
+    case 'POST coach-practice': return coachPractice(env, user, body);
+    case 'POST coach-score': return coachScore(env, user, body);
+    case 'POST coach-review': return coachReview(env, user, body);
     case 'GET board': return out({ board: await board(env) });
     case 'POST fee-paid': {
       if (user.role !== 'admin') return fail(403, 'Solo Martin');
