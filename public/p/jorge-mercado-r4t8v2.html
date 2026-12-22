@@ -299,7 +299,7 @@ function drawPacks(){
       <span class="save">Ahorras un ${save} %</span></div>`;
   }).join("");
   document.getElementById("pnote").textContent = mode==="once"
-    ? "Pago único. Los vídeos del pack se usan en un plazo de 12 meses."
+    ? "Pago único."
     : (months===1 ? "Se renueva cada mes y lo cancelas cuando quieras." : `Compromiso de ${months} meses, pagando mes a mes. Descuento aplicado a todos los packs.`);
 }
 document.querySelectorAll(".ptoggle button").forEach(b=>b.addEventListener("click",()=>{

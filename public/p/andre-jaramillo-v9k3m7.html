@@ -301,7 +301,7 @@ function drawPacks(){
       <div class="u">${eur(UNIT)} por vídeo</div>
       <span class="save">${k.bonus}</span><div class="was" style="text-decoration:none">${k.sub}</div></div>`).join("");
   document.getElementById("pnote").textContent = mode==="once"
-    ? "Pago único. Los vídeos del pack se usan en un plazo de 12 meses."
+    ? "Pago único."
     : COMMIT[months];
 }
 document.querySelectorAll(".ptoggle button").forEach(b=>b.addEventListener("click",()=>{
