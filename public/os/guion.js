@@ -89,7 +89,7 @@ window.GUION = [
   {
     id: 'cobro', title: 'Cierre, cobro y datos de factura', items: [
       { h: 'Tras un sí (WhatsApp)', t: 'Genial, [nombre]. Resumen: [alcance], 500 € + IVA de alta en un solo pago y 69 € + IVA al mes con todo incluido (hasta 5 cambios al mes), sin permanencia. Os mandamos el acuerdo para firmar. En cuanto esté firmado y entre el pago, hacemos una llamada corta para dejarla a vuestro gusto y la publicamos ese mismo día.', copy: true },
-      { h: 'Datos de pago', t: 'Titular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES15 3029 7250 5017 6000 0301\nBanco: Caixa Petrer\nConcepto: [Negocio] Web — Alta', copy: true, tip: 'Comprueba con Martin que el dinero ha entrado, no solo que “lo han mandado”.' },
+      { h: 'Datos de pago', t: 'Titular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES78 0049 6761 5422 1008 3317\nBanco: Banco Santander\nConcepto: [Negocio] Web — Alta', copy: true, tip: 'Comprueba con Martin que el dinero ha entrado, no solo que “lo han mandado”.' },
       { h: 'Datos para la factura (los pide la app al cerrar)', t: 'Razón social o nombre · NIF, CIF o DNI · dirección fiscal completa · correo para facturas · teléfono y persona de contacto · lo contratado · dominio que quieren.' },
     ],
   },
