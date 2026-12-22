@@ -478,3 +478,28 @@ html[data-bg="img"] main h1, html[data-bg="img"] .eyebrow, html[data-bg="img"] m
 .gp-bg.own i{border:1px dashed var(--line)}
 .gp-bg.on{border-color:var(--accent);box-shadow:0 0 0 2px rgb(0 200 214 / 35%)}
 .glass-panel{max-height:calc(100dvh - 40px);overflow:auto}
+
+/* text colour follows what it sits on (set by glass.js): data-ink for the page background, data-gink for the glass panels */
+html[data-ink="light"]{--ink:#f2f7f8; --ink2:#d3dee0; --muted:#a9b6b9;
+  --line:rgb(255 255 255 / 14%); --line2:rgb(255 255 255 / 22%);
+  --inner:rgb(255 255 255 / 8%); --inner2:rgb(255 255 255 / 13%);
+  --accent:#00e1ee; --accent-soft:rgb(0 225 238 / 14%);
+  --panel:rgb(24 30 33 / 88%); --bg:#06090a; --green:#4ade80; --amber:#fbbf24; --red:#f87171; color-scheme:dark}
+html[data-ink="dark"]{--ink:#0b1113; --ink2:#232d30; --muted:#465154;
+  --line:rgb(15 21 23 / 13%); --line2:rgb(15 21 23 / 20%);
+  --inner:rgb(255 255 255 / 34%); --inner2:rgb(255 255 255 / 52%);
+  --accent:#00848d; --accent-soft:rgb(0 132 141 / 14%);
+  --panel:rgb(255 255 255 / 72%); --bg:#e9eef0; --green:#15803d; --amber:#92400e; --red:#b91c1c; color-scheme:light}
+html[data-gink="light"] :is(.card,.stat,.side,.top,.tabs,.ava-panel,.sheet,.acc,.tour-card,.kcol,.glass-panel){--ink:#f2f7f8; --ink2:#d3dee0; --muted:#a9b6b9;
+  --line:rgb(255 255 255 / 14%); --line2:rgb(255 255 255 / 22%);
+  --inner:rgb(255 255 255 / 8%); --inner2:rgb(255 255 255 / 13%);
+  --accent:#00e1ee; --accent-soft:rgb(0 225 238 / 14%);
+  --panel:rgb(24 30 33 / 88%); --bg:#06090a; --green:#4ade80; --amber:#fbbf24; --red:#f87171; color-scheme:dark;color:var(--ink)}
+html[data-gink="dark"] :is(.card,.stat,.side,.top,.tabs,.ava-panel,.sheet,.acc,.tour-card,.kcol,.glass-panel){--ink:#0b1113; --ink2:#232d30; --muted:#465154;
+  --line:rgb(15 21 23 / 13%); --line2:rgb(15 21 23 / 20%);
+  --inner:rgb(255 255 255 / 34%); --inner2:rgb(255 255 255 / 52%);
+  --accent:#00848d; --accent-soft:rgb(0 132 141 / 14%);
+  --panel:rgb(255 255 255 / 72%); --bg:#e9eef0; --green:#15803d; --amber:#92400e; --red:#b91c1c; color-scheme:light;color:var(--ink)}
+/* grey labels a touch stronger so they survive frosted glass */
+:root,[data-theme="light"]{--muted:#4f5a5e}
+[data-theme="dark"]{--muted:#9aa6a9}
