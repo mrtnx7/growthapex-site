@@ -459,3 +459,22 @@ table.t th{background:transparent}
 .tabs{justify-content:safe center}
 .tabs button{min-width:52px}
 .fun .st{grid-template-columns:120px 1fr 118px}
+
+/* photo backgrounds: built-in or the user's own, softened with a light/dark veil */
+:root{--g-dim:.25;--veil:255 255 255}
+[data-theme="dark"]{--g-dim:.4;--veil:0 0 0}
+html[data-bg="img"] body::before{
+  background:linear-gradient(rgb(var(--veil) / var(--g-dim)), rgb(var(--veil) / var(--g-dim))), var(--bg-img) center/cover no-repeat}
+html[data-bg="img"] .card,html[data-bg="img"] .stat{box-shadow:0 10px 40px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / calc(var(--g-edge) * .9))}
+/* text that sits straight on the photo stays readable */
+html[data-bg="img"] main h1, html[data-bg="img"] .eyebrow, html[data-bg="img"] main > h2, html[data-bg="img"] .sec-title{text-shadow:0 1px 14px rgb(var(--veil) / 55%)}
+.gp-lbl{margin:14px 0 8px;font-weight:650;font-size:14px}
+.gp-bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gp-bg{display:flex;flex-direction:column;gap:5px;align-items:stretch;padding:5px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.gp-bg i{display:grid;place-items:center;height:44px;border-radius:10px;background:center/cover no-repeat;font-style:normal;font-size:20px;color:var(--muted)}
+.gp-bg.aurora i{background:radial-gradient(60% 80% at 15% 20%, rgb(0 225 238 / 55%), transparent),radial-gradient(60% 80% at 90% 90%, rgb(59 130 246 / 40%), transparent),#e8eef0}
+[data-theme="dark"] .gp-bg.aurora i{background:radial-gradient(60% 80% at 15% 20%, rgb(0 225 238 / 35%), transparent),radial-gradient(60% 80% at 90% 90%, rgb(59 130 246 / 25%), transparent),#0a0e10}
+.gp-bg.plain i{background:var(--bg);border:1px solid var(--line)}
+.gp-bg.own i{border:1px dashed var(--line)}
+.gp-bg.on{border-color:var(--accent);box-shadow:0 0 0 2px rgb(0 200 214 / 35%)}
+.glass-panel{max-height:calc(100dvh - 40px);overflow:auto}

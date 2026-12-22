@@ -8,12 +8,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GA OS">
 <title>GrowthApex OS</title>
+<link rel="icon" href="/os/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/os/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/os/apple-touch-icon.png">
+<link rel="manifest" href="/os/manifest.webmanifest" crossorigin="use-credentials">
 <script>try{var t=localStorage.getItem('os.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;
-var g=JSON.parse(localStorage.getItem('os.glass')||'{}'),h=document.documentElement;if(g.bg)h.dataset.bg=g.bg;
+var g=JSON.parse(localStorage.getItem('os.glass')||'{}'),h=document.documentElement;
+if(g.bg&&g.bg.indexOf('img:')===0){var u=g.bg==='img:own'?localStorage.getItem('os.bgimg'):'/os/bg/'+g.bg.slice(4)+'.jpg';if(u){h.dataset.bg='img';h.style.setProperty('--bg-img','url("'+u+'")');}}else if(g.bg)h.dataset.bg=g.bg;
+if(g.dim!=null)h.style.setProperty('--g-dim',g.dim/100);
 if(g.blur!=null)h.style.setProperty('--g-blur',g.blur+'px');if(g.alpha!=null)h.style.setProperty('--g-alpha',g.alpha/100);
 if(g.sat!=null)h.style.setProperty('--g-sat',g.sat/100);if(g.edge!=null)h.style.setProperty('--g-edge',g.edge/100);
 if(g.tint){var n=parseInt(g.tint.slice(1),16);h.style.setProperty('--g-tint',(n>>16&255)+' '+(n>>8&255)+' '+(n&255));}}catch(e){}</script>
-<link rel="stylesheet" href="/os/app.css?v=4">
+<link rel="stylesheet" href="/os/app.css?v=5">
 </head>
 <body>
 <aside class="side">
@@ -47,7 +53,7 @@ if(g.tint){var n=parseInt(g.tint.slice(1),16);h.style.setProperty('--g-tint',(n>
 <div class="toast" id="toast" hidden></div>
 <div class="glass-panel" id="glassPanel" hidden></div>
 <div class="tour" id="tour" hidden><div class="tour-hole" id="tourHole"></div><div class="tour-card" id="tourCard"></div></div>
-<script src="/os/guion.js?v=4"></script>
-<script src="/os/app.js?v=4"></script>
+<script src="/os/guion.js?v=5"></script>
+<script src="/os/app.js?v=5"></script>
 </body>
 </html>

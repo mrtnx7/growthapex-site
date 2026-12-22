@@ -127,7 +127,12 @@ function applyGlass() {
   set('--g-sat', GLASS.sat == null ? null : GLASS.sat / 100);
   set('--g-edge', GLASS.edge == null ? null : GLASS.edge / 100);
   if (GLASS.tint) { const n = parseInt(GLASS.tint.slice(1), 16); set('--g-tint', `${n >> 16 & 255} ${n >> 8 & 255} ${n & 255}`); } else set('--g-tint', null);
-  if (GLASS.bg) h.dataset.bg = GLASS.bg; else delete h.dataset.bg;
+  set('--g-dim', GLASS.dim == null ? null : GLASS.dim / 100);
+  const bg = GLASS.bg || '';
+  if (bg.startsWith('img:')) {
+    let u = null; try { u = bg === 'img:own' ? localStorage.getItem('os.bgimg') : '/os/bg/' + bg.slice(4) + '.jpg'; } catch {}
+    if (u) { h.dataset.bg = 'img'; set('--bg-img', `url("${u}")`); } else { delete h.dataset.bg; set('--bg-img', null); }
+  } else { set('--bg-img', null); if (bg) h.dataset.bg = bg; else delete h.dataset.bg; }
   try { localStorage.setItem('os.glass', JSON.stringify(GLASS)); } catch {}
 }
 function currentGlass() {
@@ -146,14 +151,45 @@ function drawGlassPanel() {
     <div class="gp-presets">${[['clear', 'Claro'], ['frosted', 'Esmerilado'], ['solid', 'Sólido']].map(([k, l]) => `<button data-gp="${k}" class="${GLASS.preset === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${row('blur', 'Desenfoque', 0, 40, ' px')}${row('alpha', 'Opacidad', 5, 100, ' %')}${row('sat', 'Saturación', 80, 200, ' %')}${row('edge', 'Brillo del borde', 0, 100, ' %')}
     <div class="gp-tint"><span>Tinte del cristal</span><input type="color" id="gp-tint" value="${c.tint}"></div>
-    <div class="gp-tint"><span>Fondo</span><div class="seg-tabs" style="margin:0"><button data-bgv="" class="${!GLASS.bg ? 'on' : ''}">Aurora</button><button data-bgv="plain" class="${GLASS.bg === 'plain' ? 'on' : ''}">Liso</button></div></div>
+    <div class="gp-lbl">Fondo</div>
+    <div class="gp-bgs">
+      <button data-bgv="" class="gp-bg aurora ${!GLASS.bg ? 'on' : ''}"><i></i><span>Aurora</span></button>
+      <button data-bgv="plain" class="gp-bg plain ${GLASS.bg === 'plain' ? 'on' : ''}"><i></i><span>Liso</span></button>
+      ${[['mar', 'Mar'], ['noche', 'Noche'], ['atardecer', 'Atardecer']].map(([k, l]) => `<button data-bgv="img:${k}" class="gp-bg ${GLASS.bg === 'img:' + k ? 'on' : ''}"><i style="background-image:url(/os/bg/${k}-t.jpg)"></i><span>${l}</span></button>`).join('')}
+      <button data-bgv="img:own" class="gp-bg own ${GLASS.bg === 'img:own' ? 'on' : ''}"><i ${ownBg() ? `style="background-image:url(${ownBg()})"` : ''}>${ownBg() ? '' : '＋'}</i><span>Tu foto</span></button>
+    </div>
+    <input type="file" id="gpFile" accept="image/*" hidden>
+    ${(GLASS.bg || '').startsWith('img:') ? `<div class="gp-row"><label for="gp-dim">Suavizar la foto<span id="gpv-dim">${GLASS.dim ?? (document.documentElement.dataset.theme === 'dark' ? 40 : 25)} %</span></label><input type="range" id="gp-dim" min="0" max="80" value="${GLASS.dim ?? (document.documentElement.dataset.theme === 'dark' ? 40 : 25)}"></div>
+    ${GLASS.bg === 'img:own' ? '<button class="btn ghost sm" id="gpChange" style="margin-top:6px">Cambiar foto</button>' : ''}` : ''}
     <button class="btn ghost block" id="gpReset" style="margin-top:14px">Restablecer</button>`;
   $('#gpX').onclick = () => { p.hidden = true; };
   $$('[data-gp]', p).forEach(b => b.onclick = () => { GLASS = { ...GLASS, ...GLASS_PRESETS[b.dataset.gp], preset: b.dataset.gp }; applyGlass(); drawGlassPanel(); });
   ['blur', 'alpha', 'sat', 'edge'].forEach(k => { const i = $('#gp-' + k); i.oninput = () => { GLASS[k] = +i.value; GLASS.preset = null; applyGlass(); $('#gpv-' + k).textContent = i.value + (k === 'blur' ? ' px' : ' %'); $$('[data-gp]', p).forEach(x => x.classList.remove('on')); }; });
   $('#gp-tint').oninput = e => { GLASS.tint = e.target.value; applyGlass(); };
-  $$('[data-bgv]', p).forEach(b => b.onclick = () => { GLASS.bg = b.dataset.bgv || null; applyGlass(); drawGlassPanel(); });
+  $$('[data-bgv]', p).forEach(b => b.onclick = () => {
+    if (b.dataset.bgv === 'img:own' && !ownBg()) { $('#gpFile').click(); return; }
+    GLASS.bg = b.dataset.bgv || null; applyGlass(); drawGlassPanel();
+  });
+  const dim = $('#gp-dim'); if (dim) dim.oninput = () => { GLASS.dim = +dim.value; applyGlass(); $('#gpv-dim').textContent = dim.value + ' %'; };
+  const ch = $('#gpChange'); if (ch) ch.onclick = () => $('#gpFile').click();
+  $('#gpFile').onchange = e => { const f = e.target.files[0]; if (f) loadOwnBg(f); };
   $('#gpReset').onclick = () => { GLASS = {}; applyGlass(); drawGlassPanel(); };
+}
+function ownBg() { try { return localStorage.getItem('os.bgimg'); } catch { return null; } }
+// shrink the photo in the browser so it fits in local storage (about 1920 px wide, JPEG)
+function loadOwnBg(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    let q = .82, data = c.toDataURL('image/jpeg', q);
+    while (data.length > 1.6e6 && q > .4) { q -= .12; data = c.toDataURL('image/jpeg', q); }
+    try { localStorage.setItem('os.bgimg', data); } catch { toast('Esa foto es demasiado grande. Prueba con otra.'); return; }
+    GLASS.bg = 'img:own'; applyGlass(); drawGlassPanel();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se ha podido abrir esa imagen.'); };
+  img.src = url;
 }
 function toggleGlass() { const p = $('#glassPanel'); if (p.hidden) { drawGlassPanel(); p.hidden = false; } else p.hidden = true; }
 $('#glassBtn').onclick = toggleGlass; $('#sideGlass').onclick = toggleGlass;
