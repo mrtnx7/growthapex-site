@@ -24,6 +24,15 @@ window.GUION = [
     ],
   },
   {
+    id: 'demo', title: 'Llamada de demo agendada', items: [
+      { h: '1. Apertura', t: '“Hola, [nombre], soy [tu nombre], de GrowthApex. Habíamos quedado a esta hora para ver la web que os hemos preparado. ¿Sigue siendo buen momento?”', tip: 'Ya saben quién eres: vas directo a la demo. Confirma la cita la tarde antes y la mañana del día.' },
+      { h: '2. Que la abra', t: '“Te acabo de mandar el enlace por WhatsApp. Ábrelo y la vemos juntos, son dos minutos.”', tip: 'Espera a que la tenga delante antes de seguir.' },
+      { h: '3. El recorrido (tres cosas, no más)', t: '“Arriba tienes vuestro nombre y el botón para llamar o pedir cita. Si bajas, están vuestros servicios con precios. Y más abajo, vuestras reseñas de Google.”' },
+      { h: '4. Su reacción', t: '“¿Qué te parece? ¿Qué cambiarías?”', tip: 'Calla y apunta cada cambio: va a la llamada de ajustes. Luego, pasos 8, 9 y 10 del guion de llamada.' },
+      { h: 'Si no contesta a la hora (WhatsApp)', t: 'Te he llamado a las [hora] para ver la web. ¿Te viene mejor otro momento hoy?', copy: true },
+    ],
+  },
+  {
     id: 'buzon', title: 'Buzón de voz y segunda llamada', items: [
       { h: 'Buzón (uno solo por negocio)', t: '“Hola, soy [tu nombre], de GrowthApex. Os hemos preparado una web para [Negocio] y quería enseñárosla. Os vuelvo a llamar [mañana por la mañana]. ¡Un saludo!”' },
       { h: 'A los 2 días', t: '“Hola, soy [tu nombre], de GrowthApex. Os dejé un mensaje sobre la web que os hemos preparado. ¿Te la paso por WhatsApp?”' },
@@ -37,7 +46,9 @@ window.GUION = [
   {
     id: 'whatsapp', title: 'WhatsApps (solo con permiso)', items: [
       { h: 'Justo después del sí (menos de 2 min)', t: '¡Hola! Te escribimos de GrowthApex, de la llamada de hace un momento 🙂 Aquí tenéis la web que hemos preparado para [Negocio]: [enlace] Hay un vídeo de 20 segundos de cómo se ve en el móvil. ¿Qué os parece? Equipo GrowthApex', copy: true },
-      { h: 'Seguimiento a las 48 h', t: 'Hola, ¿pudisteis ver la web de [Negocio]? Si queréis cambiar algo, decídnoslo y lo ajustamos. Equipo GrowthApex', copy: true },
+      { h: 'Vio la demo y no contesta · día 1 (primera hora)', t: '¡Buenos días, [nombre]! ¿Pudisteis echarle un vistazo a la web de [Negocio]? Si queréis cambiar algo, decídnoslo y lo ajustamos. Equipo GrowthApex', copy: true },
+      { h: 'Día 2 (por la mañana, distinto al primero)', t: 'Hola, [nombre]. Os dejo otra vez la web de [Negocio] por si se perdió entre mensajes: [enlace] ¿Qué es lo que más os gusta y qué cambiaríais? Equipo GrowthApex', copy: true },
+      { h: 'Día 3: le llamas', t: '“Hola, [nombre], soy [tu nombre], de GrowthApex. Te escribí sobre la web de [Negocio] y no supe nada. ¿Qué te pareció?”', tip: 'Si no contesta, pasa al ciclo de no contesta.' },
       { h: 'No coincidisteis', t: 'Hola, [nombre]. Teníamos pendiente ver la web de [Negocio] y no hemos coincidido. ¿Os viene mejor [opción 1] o [opción 2]? Son 5 minutos.', copy: true },
       { h: 'Seguimiento de decisión', t: 'Hola, [nombre]. Me comentaste que querías mirar [lo que dijo]. ¿Pudiste verlo, o necesitáis algo de nuestra parte para decidir?', copy: true },
     ],
@@ -46,6 +57,7 @@ window.GUION = [
     id: 'correos', title: 'Correos de seguimiento (solo con consentimiento)', items: [
       { h: 'Día 7 · “La web de [Negocio] sigue aquí”', t: 'Dos líneas: el enlace, el vídeo y “si queréis cambiar algo, respondednos a este correo”.' },
       { h: 'Día 14 · “Lo que ve un cliente nuevo”', t: 'Una línea sobre cómo decide en segundos alguien que no les conoce (reseñas, fotos, botón de WhatsApp) y el enlace.' },
+      { h: 'Día 30 · llamada tras un “no, gracias”', t: 'Cuéntale lo que están consiguiendo nuestros clientes con su web: llamadas, reservas o clientes nuevos de un negocio parecido al suyo.', tip: 'Solo casos reales que te pase Martin, nunca cifras inventadas.' },
       { h: 'Día 30 · “¿La dejamos lista?”', t: '“Si os encaja, en 48 horas está publicada.” Y el enlace.', tip: 'Cada correo acaba con una línea para dejar de recibirlos.' },
     ],
   },
@@ -75,6 +87,9 @@ window.GUION = [
       { h: '“Lo tengo que pensar”', t: '“Claro. ¿Qué es lo que te hace dudar: el diseño, el precio, lo que incluye o si os va a servir?”', tip: 'Responde a eso y fija una hora para volver a llamar.' },
       { h: '“Lo tengo que hablar con mi socio”', t: '“Normal. ¿Qué crees que le va a preocupar a él? … ¿Y si le reenvías el vídeo y hablamos los tres mañana a las [hora]?”' },
       { h: '“No me fío de estas cosas”', t: '“Te entiendo, hay mucho cuento. Por eso ya la has visto antes de pagar nada: no compras una promesa, compras esta web. Y los cambios los hacemos contigo en una llamada, en directo, y ese mismo día está publicada.”' },
+      { h: '“¿Por qué tengo que pagar todo antes?”', t: '“Es justo al revés que con otras agencias: tú ya has visto tu web hecha antes de pagar nada. El pago es para publicarla con tu dominio y tus cambios, y ese mismo día está en marcha.”' },
+      { h: '“¿Puedo hablar con algún cliente vuestro?”', t: '“Claro, lo entiendo. Para ayudarte mejor: ¿qué es lo que más te hace dudar, el resultado, los plazos o el trato después?”', tip: 'Resuelve eso. Nunca inventes clientes ni referencias: si te piden un contacto, se lo pides a Martin.' },
+      { h: '“Ya tengo web”', t: '“Perfecto. ¿Os llegan clientes por ella? Si quieres te enseño la nuestra al lado de la tuya y decides tú.”' },
       { h: '“No me interesa”', t: '“Sin problema. Antes de colgar, ¿es por el momento, por la web en sí, o porque no es prioridad?”', tip: 'Apunta el motivo. Si repite el no, das las gracias y despides.' },
       { h: '“No me llaméis más”', t: '“Perfecto, lo apunto ahora mismo. Disculpa la molestia y que vaya muy bien.”', tip: 'Sin tratar la objeción. Marca “No me llaméis más” en la app antes de la siguiente llamada.' },
     ],
@@ -146,4 +161,4 @@ window.GUION = [
 
 window.OBJECTIONS = ['Estamos muy liados', 'No la necesitamos, vamos llenos', 'Con Instagram nos basta', 'No sé si la usaría', 'Mándame información',
   'Es caro', 'No quiero permanencias', 'Ya tenemos a alguien', 'Mi sobrino me la hace', 'Lo tengo que pensar', 'Lo tengo que hablar con mi socio',
-  'No me fío de estas cosas', 'No me interesa'];
+  'No me fío de estas cosas', '¿Por qué tengo que pagar todo antes?', '¿Puedo hablar con algún cliente vuestro?', 'Ya tengo web', 'No me interesa'];
