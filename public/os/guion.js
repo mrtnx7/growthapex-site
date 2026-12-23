@@ -4,7 +4,7 @@ window.GUION = [
   {
     id: 'frio', title: 'Llamada en frío (España)', items: [
       { h: '1. Apertura', t: '“Hola, buenos días, ¿[Nombre del dueño]?”', tip: 'Busca el nombre antes de marcar: respuestas a reseñas de Google, Instagram o el CRM. Nunca abras con “¿hablo con el dueño?”. Sin nombre: “Hola, buenos días, ¿hablo con [Negocio]? … ¿Con quién hablo?”. Tono tranquilo, despacio, como quien llama a un conocido.' },
-      { h: '2. Quién eres y la frase de baja (siempre)', t: '“Soy [tu nombre], de GrowthApex, una agencia española. Es una llamada comercial y muy rápida: si prefieres que no te volvamos a llamar, me lo dices y lo apunto. ¿Me das 20 segundos y te cuento por qué te llamo?”' },
+      { h: '2. Quién eres', t: '“Soy [tu nombre], de GrowthApex, una agencia española. ¿Me das 30 segundos y te cuento por qué te llamo?”', tip: 'Si se queja de la llamada: “Tranquilo, eres libre de colgar o de decirme que no os volvamos a llamar, y lo apunto. Pero son 30 segundos: ya os hemos hecho una web que podéis ver gratis. ¿Te la enseño?” Si aun así pide que no le llamemos, márcalo en la app.' },
       { h: '3. El detalle, y te callas', t: '“He visto que [Negocio] tiene [reseñas] reseñas con un [nota] en Google, pero no tenéis web propia. ¿Hay algún motivo en concreto?”', tip: 'Pausa. Deja que hable: su respuesta te dice qué objeción vendrá después.' },
       { h: '4. Puente', t: 'Con motivo: “Sí, lo entiendo perfectamente, hay muchos negocios que funcionan así. Lo que vemos con negocios como el vuestro es que, con una web sencilla, os encuentra más gente y os llaman y reservan más.”\nSin motivo: “Normal, seguro que tenéis bastante trabajo como para estar con eso. Lo que vemos es que, incluso con una web sencilla, os encuentra más gente y os llaman y reservan más.”' },
       { h: '5. El regalo y el permiso', t: '“Por eso te llamo: os hemos preparado ya una web con vuestros servicios, horarios y reseñas, para que la veáis sin ningún compromiso. ¿Te la paso por WhatsApp a este número y le echas un vistazo?”', tip: 'Si es un fijo: “¿A qué móvil te la mando para que la veas?”. Si aún no hay demo: “Si te parece, te la preparamos hoy mismo y te la mandamos.” Nunca digas que está hecha si no lo está.' },
@@ -18,16 +18,17 @@ window.GUION = [
   },
   {
     id: 'recepcion', title: 'Recepción o empleado', items: [
-      { h: 'Guion', t: '“Hola, buenos días. Soy [tu nombre], de GrowthApex, una agencia española. Es una llamada comercial: os hemos preparado una web para [Negocio] y quería enseñársela a quien lleva el negocio. Perdona, ¿cómo te llamas? … Encantado, [nombre]. ¿Quién sería la mejor persona para verla? … ¿Y a qué hora es mejor pillarle?”' },
+      { h: 'Guion', t: '“Hola, buenos días. Soy [tu nombre], de GrowthApex, una agencia española. Os hemos preparado una web para [Negocio] y quería enseñársela a quien lleva el negocio. Perdona, ¿cómo te llamas? … Encantado, [nombre]. ¿Quién sería la mejor persona para verla? … ¿Y a qué hora es mejor pillarle?”' },
       { h: 'Despedida', t: '“Muchísimas gracias, [nombre], me has ayudado un montón.”', tip: 'Apunta su nombre, el del dueño y la mejor hora. La próxima llamada empieza saludándole por su nombre.' },
       { h: 'Dejar el enlace', t: '“¿Le puedo dejar el enlace por WhatsApp a este número para que lo vea el dueño?”' },
     ],
   },
   {
     id: 'demo', title: 'Llamada de demo agendada', items: [
-      { h: '1. Apertura', t: '“Hola, [nombre], soy [tu nombre], de GrowthApex. Habíamos quedado a esta hora para ver la web que os hemos preparado. ¿Sigue siendo buen momento?”', tip: 'Ya saben quién eres: vas directo a la demo. Confirma la cita la tarde antes y la mañana del día.' },
-      { h: '2. Que la abra', t: '“Te acabo de mandar el enlace por WhatsApp. Ábrelo y la vemos juntos, son dos minutos.”', tip: 'Espera a que la tenga delante antes de seguir.' },
+      { h: '1. Apertura', t: '“Hola, [nombre], soy [tu nombre], de GrowthApex. Habíamos quedado a esta hora para ver la web que os hemos preparado. ¿Sigue siendo buen momento?”', tip: 'Es la llamada 2: solo existe si en la primera te dijeron “luego” o “mándamela”. Por Google Meet o videollamada de WhatsApp, compartiendo pantalla. Confirma la cita la tarde antes y la mañana del día.' },
+      { h: '2. Que la abra', t: '“Te acabo de mandar el enlace por WhatsApp. Ábrelo y la vemos juntos, son dos minutos.”', tip: 'Enséñasela en tu pantalla y luego que la abra él en su móvil. Espera a que la tenga delante antes de seguir.' },
       { h: '3. El recorrido (tres cosas, no más)', t: '“Arriba tienes vuestro nombre y el botón para llamar o pedir cita. Si bajas, están vuestros servicios con precios. Y más abajo, vuestras reseñas de Google.”' },
+      { h: '3b. Por qué la necesitan (dos datos)', t: '“Y una cosa: quien no os conoce os busca en Google, compara tres sitios en diez segundos y elige el que más confianza le da. Con esto, ese sois vosotros, y la web os atiende también a las once de la noche o mientras estáis con un cliente. Y ya está hecha, así que solo falta ponerla en marcha.”' },
       { h: '4. Su reacción', t: '“¿Qué te parece? ¿Qué cambiarías?”', tip: 'Calla y apunta cada cambio: va a la llamada de ajustes. Luego, pasos 8, 9 y 10 del guion de llamada.' },
       { h: 'Si no contesta a la hora (WhatsApp)', t: 'Te he llamado a las [hora] para ver la web. ¿Te viene mejor otro momento hoy?', copy: true },
     ],
@@ -78,13 +79,13 @@ window.GUION = [
       { h: '“No la necesitamos, vamos llenos”', t: '“Genial, entonces más clientes no es la prioridad. La web es para que quien os busque vea vuestros servicios, horarios y reseñas sin tener que llamaros para preguntar. ¿Te importa verla? Son 20 segundos.”' },
       { h: '“Con Instagram nos basta”', t: '“Instagram está genial para quien ya os sigue. La web es para quien no os conoce y os busca en Google. Le hemos puesto vuestras reseñas y un botón de WhatsApp. ¿La ves?”' },
       { h: '“No sé si la usaría”', t: '“La web no es para vosotros, es para vuestros clientes: para que os encuentren y os reserven más fácil. Vosotros no tenéis que tocarla.”' },
-      { h: '“Mándame información”', t: '“Te mando algo mejor: la web ya hecha para [Negocio]. ¿Te la paso por WhatsApp a este número?”' },
+      { h: '“Mándame información”', t: '“Te mando algo mejor: la web ya hecha para [Negocio]. Y dime, ¿qué información extra te haría sentir cómodo para seguir adelante?”', tip: 'Respóndele en la llamada y vuelve a pedir el siguiente paso.' },
       { h: '“¿Cuánto cuesta?” (al principio)', t: '“Buena pregunta. 500 € más IVA de alta y 69 € más IVA al mes con todo incluido. Pero primero mírala, que si no te gusta no hay nada de qué hablar. ¿Te la paso?”' },
       { h: '“Es caro”', t: '“Entiendo. ¿Caro comparado con qué? … Piénsalo así: con que entre un cliente nuevo al mes que os encuentra por la web, se paga sola.”', tip: 'Nunca bajes el precio. Si necesita menos, ofrece la de una página.' },
       { h: '“No quiero permanencias”', t: '“Ninguna. La cuota se cancela cuando quieras. Lo único que no se devuelve es el alta, porque es el trabajo de hacer la web.”' },
       { h: '“Ya tenemos a alguien”', t: '“Perfecto. ¿Os están haciendo la web ahora, o llevan más bien las redes? Si la web ya está en marcha, no me meto.”' },
       { h: '“Mi sobrino me la hace”', t: '“¡Genial! Si os la hace él, perfecto. Esta ya está hecha y en 48 horas estaría publicada, por si os sirve de referencia. ¿La veis?”' },
-      { h: '“Lo tengo que pensar”', t: '“Claro. ¿Qué es lo que te hace dudar: el diseño, el precio, lo que incluye o si os va a servir?”', tip: 'Responde a eso y fija una hora para volver a llamar.' },
+      { h: '“Lo tengo que pensar”', t: '“Claro. ¿Qué es exactamente lo que tienes que pensar?” … “Mejor piénsalo ahora conmigo, que estoy aquí para resolverte cualquier duda. ¿Es el precio, el diseño o si os va a servir?”', tip: 'Nunca le dejes irse a pensarlo. Solo si insiste mucho y se nota incómodo, agenda la llamada de demo con día y hora.' },
       { h: '“Lo tengo que hablar con mi socio”', t: '“Normal. ¿Qué crees que le va a preocupar a él? … ¿Y si le reenvías el vídeo y hablamos los tres mañana a las [hora]?”' },
       { h: '“No me fío de estas cosas”', t: '“Te entiendo, hay mucho cuento. Por eso ya la has visto antes de pagar nada: no compras una promesa, compras esta web. Y los cambios los hacemos contigo en una llamada, en directo, y ese mismo día está publicada.”' },
       { h: '“¿Por qué tengo que pagar todo antes?”', t: '“Es justo al revés que con otras agencias: tú ya has visto tu web hecha antes de pagar nada. El pago es para publicarla con tu dominio y tus cambios, y ese mismo día está en marcha.”' },
@@ -139,7 +140,7 @@ window.GUION = [
     id: 'chuleta', title: 'Chuleta', items: [
       { h: 'Oferta', t: '500 € una página o ~1.000 € varias, más IVA, todo al firmar; publicada el mismo día del pago (48 h como mucho); 69 € + IVA al mes todo incluido con hasta 5 cambios al mes, sin permanencia; primer mes de regalo si firman hoy.' },
       { h: 'Embudo España', t: 'Llamada → WhatsApp tras el sí → que la abra ya → precio → pedir → contrato y pago el mismo día → llamada de ajustes → publicada.' },
-      { h: 'Siempre', t: 'Tu nombre, GrowthApex, llamada comercial y frase de baja · siguiente paso con fecha · responder en menos de 1 minuto.' },
+      { h: 'Siempre', t: 'Tu nombre y GrowthApex, y al grano con el regalo · siguiente paso con fecha · nunca dejar que se vayan a pensarlo · responder en menos de 1 minuto.' },
       { h: 'Nunca', t: 'Descuentos · prometer resultados o posiciones en Google · usar el nombre de Martin · correos o WhatsApps sin permiso en España.' },
       { h: 'Horarios', t: 'Peluquerías: 10:00–12:30 o primera hora de la tarde · muchas cierran los lunes: ese día, oficios · nada de 14:00 a 16:30 · nunca antes de las 9:00 ni después de las 21:00 · hasta el 5 de enero, oficios (las peluquerías están a tope).' },
     ],
@@ -151,7 +152,7 @@ window.GUION = [
       { h: '2. Mention the email, then shut up', t: '“[Nombre del dueño], it’s [tu nombre] from GrowthApex. I sent you an email yesterday or the day before, just calling to see if you got a chance to take a look at it.”', tip: 'Calla y deja que conteste.' },
       { h: '3a. Hasn’t seen it', t: '“Oh, no worries. I hate calling out of the blue, that’s why I sent the email first. I just didn’t see a website on your Google listing, so we went ahead and built you one. Have you got 20 seconds to open it on your phone while we talk? I’ll text you the link right now.”' },
       { h: '3b. Has seen it', t: '“Great, what did you think? What would you change to make it 100% yours?”' },
-      { h: 'Opt-out line (once, early on)', t: '“And look, it’s a quick sales call, so if you’d rather I didn’t call again, just say and I’ll note it.”' },
+      { h: 'If they push back on the call', t: '“Totally fair, you’re free to hang up or tell me not to call again and I’ll note it. But it’s 30 seconds: we’ve already built you a website you can see for free. Can I show you?”' },
       { h: 'Price', t: '“So it stays like this with the changes you mentioned, on your own domain. It’s [1,000] one-off to set up, paid when you sign. Once it’s in, we hop on a quick call, make your changes and it goes live that same day. Then [69] a month covers hosting, the domain and up to 5 small changes a month. Cancel anytime. Want us to get it live?”', tip: 'UK/US: precios en £/$, sin IVA.' },
       { h: 'They replied to the email', t: '“Hey [Nombre del dueño], it’s [tu nombre] from GrowthApex, you just replied about the website, perfect timing. Have you got it open?”', tip: 'Llama en menos de 1 minuto desde que contestan.' },
       { h: 'Follow-ups', t: 'Correos los días 3, 7, 14, 30, 60 y 90, y una llamada el día 30. Cada correo con su línea para darse de baja.' },
