@@ -451,6 +451,15 @@ async function close(env, user, body) {
   if (body.emailOk === true) props['Email OK'] = put.check(true);
   if (!lead.rep) props['Rep'] = put.select(user.name);
   const page = await notion(env).updatePage(lead.id, props);
+  // Datos de alta en formato máquina: alta.py (portátil) los lee para el contrato y las facturas.
+  const alta = {
+    razon_social: d.legal, nombre_comercial: lead.company, nif: d.tax, direccion_fiscal: d.address,
+    contacto: d.owner || lead.owner || '', telefono: d.contact, email: d.invoiceEmail, dominio: d.domain,
+    paginas: multi ? 'varias' : 'una', precio_alta: price, cuota: fee,
+    plan: { Monthly: 'mensual', '6 months': '6', '12 months': '12' }[plan], mes_regalo: sameDay,
+    pais: lead.country || 'Spain', comercial: user.name, fecha: now.date,
+  };
+  try { await notion(env).appendCode(lead.id, JSON.stringify(alta, null, 1)); } catch (e) { /* el aviso a Martin sigue llevando los datos */ }
   await inboxRequest(env, { type: 'Contrato y factura', title: `Contrato y factura — ${lead.company}`, rep: user.name, leadId: lead.id, details, amount: price });
   const kind = PROSPECT.includes(lead.pipeline) || !lead.pipeline ? 'new' : 'followup';
   await logEvent(env, user, lead, 'yes', { kind, amount: price });

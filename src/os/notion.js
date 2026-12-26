@@ -51,6 +51,10 @@ export class Notion {
 
   getPage(id) { return this.call('GET', `/pages/${id}`); }
   updatePage(id, properties) { return this.call('PATCH', `/pages/${id}`, { properties }); }
+  appendCode(id, text, language = 'json') {
+    const chunks = (text.match(/[\s\S]{1,1900}/g) || ['']).map(c => ({ type: 'text', text: { content: c } }));
+    return this.call('PATCH', `/blocks/${id}/children`, { children: [{ object: 'block', type: 'code', code: { language, rich_text: chunks } }] });
+  }
   createPage(dataSourceId, properties) {
     return this.call('POST', '/pages', { parent: { type: 'data_source_id', data_source_id: dataSourceId }, properties });
   }
