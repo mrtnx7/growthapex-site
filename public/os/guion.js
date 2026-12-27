@@ -5,7 +5,7 @@ window.GUION = [
     id: 'frio', title: 'Llamada en frío (España)', items: [
       { h: '1. Apertura', t: '“Hola, buenos días, ¿[Nombre del dueño]?”', tip: 'Busca el nombre antes de marcar: respuestas a reseñas de Google, Instagram o el CRM. Nunca abras con “¿hablo con el dueño?”. Sin nombre: “Hola, buenos días, ¿hablo con [Negocio]? … ¿Con quién hablo?”. Tono tranquilo, despacio, como quien llama a un conocido.' },
       { h: '2. Quién eres', t: '“Soy [tu nombre], de GrowthApex, una agencia española. ¿Me das 20 segundos y te cuento por qué te llamo?”', tip: 'Si se queja de la llamada: “Tranquilo, eres libre de colgar o de decirme que no os volvamos a llamar, y lo apunto. Pero son 20 segundos: ya os hemos hecho una web que podéis ver gratis. ¿Te la enseño?” Si aun así pide que no le llamemos, márcalo en la app.' },
-      { h: '2 (prueba A/B). Apertura B', t: '“Soy [tu nombre], de GrowthApex. ¿Quieres la buena noticia o la mala? … La mala: es una llamada en frío. La buena: está muy bien preparada, y si me das 20 segundos te explico por qué.”', tip: 'Prueba de una semana: lunes, miércoles y viernes la normal; martes y jueves esta. Escribe “Apertura B” en las notas de cada llamada que la uses.' },
+      { h: '2 (prueba A/B). Apertura B', t: '“Soy [tu nombre], de GrowthApex. ¿Quieres la buena noticia o la mala? … La mala: es una llamada en frío. La buena: está muy bien preparada, y si me das 20 segundos te explico por qué.”', tip: 'Es la prueba 1: lunes, miércoles y viernes la normal; martes y jueves esta. Escribe “Apertura B” en las notas de cada llamada que la uses. Dura hasta tener 20 dueños con cada una.' },
       { h: '3. El detalle, y te callas', t: '“He visto que [Negocio] tiene [reseñas] reseñas con un [nota] en Google, pero no tenéis web propia. ¿Hay algún motivo en concreto?”', tip: 'Pausa. Deja que hable: su respuesta te dice qué objeción vendrá después.' },
       { h: '4. Puente', t: 'Con motivo: “O sea, que [su motivo, con sus palabras]. Lo entiendo perfectamente, hay muchos negocios que funcionan así. Lo que vemos con negocios como el vuestro es que, con una web sencilla, os encuentra más gente y os llaman y reservan más. Quien os busca en Google y no encuentra web se acaba yendo al de al lado. ¿Tiene sentido?”\nSin motivo: “Normal, seguro que tenéis bastante trabajo como para estar con eso. Lo que vemos es que, incluso con una web sencilla, os encuentra más gente y os llaman y reservan más. Quien os busca en Google y no encuentra web se acaba yendo al de al lado. ¿Tiene sentido?”' },
       { h: '5. El regalo y el permiso', t: '“Por eso te llamo: os hemos preparado ya una web con vuestros servicios, horarios y reseñas, para que la veáis sin ningún compromiso. ¿Te la paso por WhatsApp a este número y le echas un vistazo?”', tip: 'Si es un fijo: “¿A qué móvil te la mando para que la veas?”. Si aún no hay demo: “Si te parece, te la preparamos hoy mismo y te la mandamos.” Nunca digas que está hecha si no lo está.' },
@@ -57,10 +57,18 @@ window.GUION = [
     ],
   },
   {
+    id: 'pruebas', title: 'Pruebas A/B (una cada vez)', items: [
+      { h: 'Cómo va', t: '1. La apertura (desde el 28 de diciembre) → 2. Vídeo antes de la demo → 3. Tercer mensaje.', tip: 'Nunca dos a la vez. Cada una dura hasta tener 20 casos de cada opción, y Martin decide el viernes. No empieces la 2 ni la 3 hasta que él te avise.' },
+      { h: 'Prueba 2: vídeo la tarde antes de la demo', t: '“Hola, [nombre], soy [tu nombre], de GrowthApex. Ya tengo aquí la web de [Negocio]. Mañana a las [hora] te la enseño. ¡Hasta mañana!”', tip: 'Vídeo tuyo de 10 segundos por WhatsApp, una demo sí y la siguiente no. Escribe “Vídeo sí” o “Vídeo no” en las notas. Si la demo es hoy, di “luego” en vez de “mañana”.' },
+      { h: 'Prueba 3: vio la demo y no contesta (día 3)', t: 'Hola, [nombre], ¿te están llegando mis mensajes? Es por la web de [Negocio].', copy: true, tip: 'Un lead sí y el siguiente no, solo si aceptó el WhatsApp. Escribe “Mensaje 3” en las notas. Si contesta, llámale en menos de 1 minuto. Si no, le llamas por la tarde.' },
+      { h: 'Mientras no tengamos casos de clientes', t: '“Hola, [nombre]. Le hemos puesto vuestras últimas fotos a la web que os preparamos. ¿La abres un momento y me dices qué te parece?”', tip: 'Para la llamada del día 30. No digas “nuestros clientes consiguen…” sin un caso real, y di esto solo si el cambio está hecho de verdad.' },
+    ],
+  },
+  {
     id: 'correos', title: 'Correos de seguimiento (solo con consentimiento)', items: [
       { h: 'Día 7 · “La web de [Negocio] sigue aquí”', t: 'Dos líneas: el enlace, el vídeo y “si queréis cambiar algo, respondednos a este correo”.' },
       { h: 'Día 14 · “Lo que ve un cliente nuevo”', t: 'Una línea sobre cómo decide en segundos alguien que no les conoce (reseñas, fotos, botón de WhatsApp) y el enlace.' },
-      { h: 'Día 30 · llamada tras un “no, gracias”', t: 'Cuéntale lo que están consiguiendo nuestros clientes con su web: llamadas, reservas o clientes nuevos de un negocio parecido al suyo.', tip: 'Solo casos reales que te pase Martin, nunca cifras inventadas.' },
+      { h: 'Día 30 · llamada tras un “no, gracias”', t: 'Cuéntale lo que están consiguiendo nuestros clientes con su web: llamadas, reservas o clientes nuevos de un negocio parecido al suyo.', tip: 'Solo casos reales que te pase Martin, nunca cifras inventadas. Si aún no hay ninguno, usa “Mientras no tengamos casos de clientes” (Pruebas A/B).' },
       { h: 'Día 30 · “¿La dejamos lista?”', t: '“Si os encaja, en 48 horas está publicada.” Y el enlace.', tip: 'Cada correo acaba con una línea para dejar de recibirlos.' },
     ],
   },
