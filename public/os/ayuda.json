@@ -124,7 +124,7 @@
   {
    "g": "Llamadas",
    "q": "Me coge un empleado o la recepcionista",
-   "a": "Pregúntale su nombre, el del dueño y la mejor hora. Pulsa “Recepción”, apunta los dos nombres y elige cuándo vuelves a llamar. La próxima vez la app te recuerda saludarle por su nombre. Si te deja mandar el enlace por WhatsApp para el dueño, márcalo ahí."
+   "a": "Muchas veces no sabes si es el dueño: pregunta “¿Con quién hablo?”. Si es el dueño, sigue el guion desde el paso 3. Si es un empleado, pregúntale su nombre, el del dueño y la mejor hora. Pulsa “Recepción”, apunta los dos nombres y elige cuándo vuelves a llamar. La próxima vez la app te recuerda saludarle por su nombre. Si te deja mandar el enlace por WhatsApp para el dueño, márcalo ahí."
   },
   {
    "g": "Llamadas",
@@ -179,7 +179,7 @@
   {
    "g": "Cierre y cobro",
    "q": "¿Cuándo marco el pago?",
-   "a": "Solo cuando Martin te confirme que el dinero ha entrado, no cuando el cliente diga que lo ha mandado. Lo marcas en Clientes con “Pago recibido” y en ese momento propones la llamada de ajustes."
+   "a": "Pídele siempre el comprobante de la transferencia (captura o PDF): las transferencias pueden tardar uno o dos días. Márcalo en Clientes con “Pago recibido” solo cuando Martin te confirme que el dinero ha entrado, y en ese momento propones la llamada de ajustes."
   },
   {
    "g": "Cierre y cobro",
@@ -194,7 +194,7 @@
   {
    "g": "Cierre y cobro",
    "q": "Me piden un descuento",
-   "a": "No hay descuentos. Reduce lo que vendes (la de una página), compáralo con un cliente nuevo al mes o traduce la cuota (poco más de 2 € al día). Si insisten mucho, “Avisar a Martin”."
+   "a": "No hay descuentos. Haz la cuenta con su negocio (lo que vale para ellos un cliente fijo nuevo), reduce lo que vendes (la de una página) o traduce la cuota (poco más de 2 € al día). Si insisten mucho, “Avisar a Martin”."
   },
   {
    "g": "Cierre y cobro",
@@ -219,7 +219,7 @@
   {
    "g": "Números y comisión",
    "q": "¿Cómo se calcula mi comisión?",
-   "a": "El 20 % del alta de cada web, y la ganas en cuanto el cliente ha pagado. En “Números” ves la comisión de este mes y, si queda algo de meses anteriores sin pagarte, una línea aparte."
+   "a": "El 20 % del alta de cada web, y la ganas en cuanto el cliente ha pagado. Si vendes el posicionamiento local en Google, te llevas el 20 % de su alta (30 €), no de la cuota. En “Números” ves la comisión de este mes y, si queda algo de meses anteriores sin pagarte, una línea aparte."
   },
   {
    "g": "Números y comisión",
@@ -260,6 +260,18 @@
    "g": "Reglas",
    "q": "¿Qué no se hace nunca?",
    "a": "Descuentos, prometer clientes o posiciones en Google, usar el nombre de Martin con clientes, mandar correos o WhatsApps sin permiso en España y decir que una demo está hecha si no lo está."
+  },
+  {
+   "q": "¿Qué es el plan de 12 meses con la versión completa de regalo?",
+   "a": "Si dijeron que no a la web de varias páginas en el paso 9b y luego eligen pagar 12 meses por adelantado, les regalamos la versión completa y 3 meses más (pagan 12, disfrutan 15). En el cierre marca el plan de 12 meses y deja activada la casilla del regalo. Si ya pagaron la completa, no hay mejora que regalar."
+  },
+  {
+   "q": "¿Cómo ofrezco aparecer más arriba en Google?",
+   "a": "Desde la llamada del día 30, nunca en la primera. Primero la prueba: que busque “[servicio] en [ciudad]” en una pestaña de incógnito y vea dónde sale. Son 150 € de alta y 89 € al mes, sin permanencia, y si a los 4 meses no sale mejor, le devolvemos las cuotas. Nunca digas “SEO” ni prometas posiciones. Todo en la sección 13 del manual y en la pestaña Guion."
+  },
+  {
+   "q": "El cliente pide una proforma",
+   "a": "Pídesela a Martin con “Avisar a Martin”: la tiene en minutos con lo que paga al firmar (alta, plan si lo eligió y posicionamiento si lo contrató)."
   }
  ]
 }

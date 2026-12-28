@@ -498,7 +498,7 @@ function openClose(lead) {
     <div class="field"><label>Correo para las facturas</label><input id="invEmail" type="email" value="${esc(lead.email)}"></div>
     <div class="field"><label>Teléfono y persona de contacto</label><input id="contact" value="${esc([lead.phone, firstName(lead.owner)].filter(Boolean).join(' · '))}"></div>
     <div class="field"><label>Dominio que quieren</label><input id="domain" value="${esc(slug(lead.company) + (isEs ? '.es' : '.com'))}"></div>
-    <div class="field"><label>Cambios que piden (van al onboarding)</label><textarea id="changes"></textarea></div>
+    <div class="field"><label>Cambios que piden (van a la llamada de ajustes)</label><textarea id="changes"></textarea></div>
     <label class="check"><input type="checkbox" id="emailOk" ${lead.emailOk ? 'checked' : ''}><span>Acepta correos de vez en cuando</span></label>
     <div class="sub">Si falta algún dato, envíalo igual: Martin verá qué falta y lo pides por WhatsApp.</div>
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn green grow" id="save">Enviar a Martin y marcar acuerdo enviado</button></div>`);
@@ -1072,11 +1072,12 @@ const DOCS = {
   es: '/os/docs/manual-de-ventas.pdf',
   en: '/os/docs/sales-manual-english.pdf',
   plan: '/os/private/plan-de-lanzamiento.pdf',
+  seo: '/os/private/posicionamiento-local.pdf',
 };
 const docLinks = admin => `<div class="row wrap" style="gap:8px">
   <a class="btn sm" href="${DOCS.es}" target="_blank" rel="noopener">📘 Manual de ventas (español)</a>
   <a class="btn sm ghost" href="${DOCS.en}" target="_blank" rel="noopener">📗 Sales manual (English)</a>
-  ${admin ? `<a class="btn sm ghost" href="${DOCS.plan}" target="_blank" rel="noopener">🗂️ Plan de lanzamiento (solo Martin)</a>` : ''}</div>`;
+  ${admin ? `<a class="btn sm ghost" href="${DOCS.plan}" target="_blank" rel="noopener">🗂️ Plan de lanzamiento (solo Martin)</a><a class="btn sm ghost" href="${DOCS.seo}" target="_blank" rel="noopener">📍 Posicionamiento local: cómo lo entregamos</a>` : ''}</div>`;
 let AYUDA = null;
 async function ayuda() {
   if (AYUDA) return AYUDA;
