@@ -10,7 +10,7 @@ Para clínicas y negocios que viven de presupuestos y citas
 
 Recuperamos el dinero que hoy se te escapa en **llamadas sin contestar, WhatsApps sin responder y presupuestos olvidados.** En tu nombre, con IA, sin cargar más a tu equipo.
 
-[Solicita tu presupuesto gratis](https://calendly.com/martin-growthapex/30min)
+[Solicita tu presupuesto gratis](https://cal.com/growthapex/llamada-growthapex)
 [Ver cómo funciona](#problema)
 
 **El primer mes es gratis.** Sin permanencia, y funcionando en días.
@@ -117,7 +117,7 @@ Agente 1
 
 **El primer mes es gratis.** Si al revisar los números no te convence, lo dejas ahí. Sin permanencia.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)
 
 ## Empezar te cuesta 0 €.
 
@@ -125,7 +125,7 @@ Nada por adelantado, nada de permanencia y nada de letra pequeña. El riesgo lo 
 
 La cuota mensual llega cuando ya lo has visto funcionar. El precio exacto te lo damos en la llamada, con tus números delante.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)
 
 **GrowthApex**Lo que pagas por empezar
 
@@ -154,4 +154,4 @@ Si al mes no te convence, lo dejas. Así de simple.
 
 En 20 minutos te mostraremos cómo nuestros sistemas probados pueden ahorrarte tiempo y dinero y mejorar tus resultados.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)[Escríbenos por WhatsApp](https://wa.me/34697313966)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)[Escríbenos por WhatsApp](https://wa.me/34697313966)

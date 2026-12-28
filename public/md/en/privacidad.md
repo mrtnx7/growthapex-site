@@ -36,7 +36,7 @@ For as long as the relationship lasts or until you ask us to delete it and, afte
 
 ## 5. Who we share it with
 
-We don't sell your data. To operate we use providers that process it on our behalf: call booking (Calendly), messaging (WhatsApp, by Meta), form delivery by email (FormSubmit), the 3D animation on the site (Spline), the website chat and voice assistant (ElevenLabs), email and web hosting (Cloudflare). Some are in the United States; in those cases the transfer relies on the EU-US Data Privacy Framework or on standard contractual clauses approved by the European Commission.
+We don't sell your data. To operate we use providers that process it on our behalf: call booking (Cal.com), messaging (WhatsApp, by Meta), form delivery by email (FormSubmit), the 3D animation on the site (Spline), the website chat and voice assistant (ElevenLabs), email and web hosting (Cloudflare). Some are in the United States; in those cases the transfer relies on the EU-US Data Privacy Framework or on standard contractual clauses approved by the European Commission.
 
 ## 6. Data of our clients' customers
 

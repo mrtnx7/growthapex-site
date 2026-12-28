@@ -26,7 +26,7 @@ Las fuentes tipográficas se sirven desde nuestro propio servidor, sin conexione
 
 ## 3. Servicios de terceros
 
-Si pulsas en los enlaces para reservar una llamada (Calendly), escribirnos por WhatsApp o visitar nuestras redes sociales, saldrás de esta web y esos servicios aplicarán sus propias cookies y políticas.
+Si pulsas en los enlaces para reservar una llamada (Cal.com), escribirnos por WhatsApp o visitar nuestras redes sociales, saldrás de esta web y esos servicios aplicarán sus propias cookies y políticas.
 
 ## 4. Cómo cambiar tu elección
 

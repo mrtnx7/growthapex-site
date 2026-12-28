@@ -26,7 +26,7 @@ Fonts are served from our own server, with no connections to third parties.
 
 ## 3. Third-party services
 
-If you click the links to book a call (Calendly), message us on WhatsApp or visit our social media, you'll leave this site and those services will apply their own cookies and policies.
+If you click the links to book a call (Cal.com), message us on WhatsApp or visit our social media, you'll leave this site and those services will apply their own cookies and policies.
 
 ## 4. How to change your choice
 

@@ -10,7 +10,7 @@ Si se puede hacer con IA, *podemos hacerlo.*
 
 Aunque nos centramos en infraestructuras digitales de crecimiento, nuestra experiencia va mucho más allá. Estamos preparados para afrontar cualquier reto de tu negocio, desde crear un curso o un programa hasta desarrollar software personalizado. Nos mantenemos al día en un mundo de la IA que cambia cada semana, y estamos listos para el siguiente desafío.
 
-[Solicita tu presupuesto gratis](https://calendly.com/martin-growthapex/30min)[Volver al inicio](index.html)
+[Solicita tu presupuesto gratis](https://cal.com/growthapex/llamada-growthapex)[Volver al inicio](index.html)
 
 ## ¿Qué hacemos?
 
@@ -60,7 +60,7 @@ Te lo entregamos funcionando y tu equipo lo gestiona internamente.
 
 Cada empresa necesita algo distinto, y un precio único para todas no funciona. El precio depende de la complejidad de lo que construyamos.
 
-[Solicita tu presupuesto gratis](https://calendly.com/martin-growthapex/30min)
+[Solicita tu presupuesto gratis](https://cal.com/growthapex/llamada-growthapex)
 
 [**Cómo trabajamos**Nuestra filosofía: con quién trabajamos y por qué.](filosofia.html)
 
@@ -68,4 +68,4 @@ Cada empresa necesita algo distinto, y un precio único para todas no funciona. 
 
 En 20 minutos te mostraremos cómo nuestros sistemas probados pueden ahorrarte tiempo y dinero y mejorar tus resultados.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)[Escríbenos por WhatsApp](https://wa.me/34697313966)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)[Escríbenos por WhatsApp](https://wa.me/34697313966)

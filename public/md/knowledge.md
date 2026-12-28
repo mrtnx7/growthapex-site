@@ -27,7 +27,7 @@ Sistema montado y funcionando en la primera semana. Webs de demo en 48 horas.
 - **¿Y si no me convence?** Lo dejas. Sin permanencia y sin penalización.
 
 ## Contacto
-- Reservar llamada (20 minutos): https://calendly.com/martin-growthapex/30min
+- Reservar llamada (20 minutos): https://cal.com/growthapex/llamada-growthapex
 - WhatsApp: +34 697 313 966
 - Email: martin@growthapex.ai
 - Web: https://growthapex.ai

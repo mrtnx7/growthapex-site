@@ -39,7 +39,7 @@ We take care that the information on the site is correct and up to date, but we 
 
 ## 6. Links to other sites
 
-The site links to third-party services such as Calendly for booking calls, WhatsApp and our social media. We don't control those sites and aren't responsible for their content or privacy policies.
+The site links to third-party services such as Cal.com for booking calls, WhatsApp and our social media. We don't control those sites and aren't responsible for their content or privacy policies.
 
 ## 7. Applicable law
 

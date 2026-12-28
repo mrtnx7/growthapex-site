@@ -97,4 +97,4 @@ Todo lo necesario para que quien te busca acabe reservando.
 
 En 20 minutos te mostraremos cómo nuestros sistemas probados pueden ahorrarte tiempo y dinero y mejorar tus resultados.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)[Escríbenos por WhatsApp](https://wa.me/34697313966)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)[Escríbenos por WhatsApp](https://wa.me/34697313966)

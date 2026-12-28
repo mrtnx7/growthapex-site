@@ -10,7 +10,7 @@ We win back whoever called with an after-hours emergency, whoever asked for a su
 
 For veterinary clinics and hospitals. We set it up and it runs on its own, at any hour: your team just watches appointments land in the calendar.
 
-[Get your free quote](https://calendly.com/martin-growthapex/30min)[Message us on WhatsApp](https://wa.me/34697313966)
+[Get your free quote](https://cal.com/growthapex/llamada-growthapex)[Message us on WhatsApp](https://wa.me/34697313966)
 
 **The first month is free.** No lock-in.
 
@@ -59,7 +59,7 @@ We put the risk on our side. If the system doesn't win back clients, there's no 
 
   If you're not convinced, you walk away. Simple as that.
 
-[Get your free quote](https://calendly.com/martin-growthapex/30min)
+[Get your free quote](https://cal.com/growthapex/llamada-growthapex)
 
 By sector: [Dental clinics](clinicas-dentales.html) · [Aesthetic clinics](clinicas-esteticas.html) · [Physiotherapy](clinicas-fisioterapia.html) · [Vets](veterinarias.html) · [Plumbers and electricians](fontaneros-electricistas.html) · [Garages](talleres.html) · [Renovations](reformas.html) · [Law firms and advisors](abogados.html) · [Estate agencies](inmobiliarias.html) · [Any business](recupera-clientes.html)
 
@@ -74,4 +74,4 @@ By sector: [Dental clinics](clinicas-dentales.html) · [Aesthetic clinics](clini
 
 In 20 minutes we'll show you how our proven systems can save you time and money and improve your results.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)[Message us on WhatsApp](https://wa.me/34697313966)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)[Message us on WhatsApp](https://wa.me/34697313966)

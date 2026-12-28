@@ -10,7 +10,7 @@ For clinics and businesses that live on quotes and appointments
 
 We win back the money you're losing today in **unanswered calls, unreplied WhatsApps and forgotten quotes.** In your name, with AI, without adding to your team's workload.
 
-[Get your free quote](https://calendly.com/martin-growthapex/30min)
+[Get your free quote](https://cal.com/growthapex/llamada-growthapex)
 [See how it works](#problema)
 
 **The first month is free.** No lock-in, and up and running in days.
@@ -117,7 +117,7 @@ Agent 1
 
 **The first month is free.** If the numbers don't convince you, you stop there. No lock-in.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)
 
 ## Getting started costs you €0.
 
@@ -125,7 +125,7 @@ Nothing upfront, no lock-in and no small print. We take the risk, because we kno
 
 The monthly fee starts once you've seen it working. We give you the exact price on the call, with your numbers in front of us.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)
 
 **GrowthApex**What you pay to get started
 
@@ -154,4 +154,4 @@ Not convinced after a month? You walk away. Simple as that.
 
 In 20 minutes we'll show you how our proven systems can save you time and money and improve your results.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)[Message us on WhatsApp](https://wa.me/34697313966)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)[Message us on WhatsApp](https://wa.me/34697313966)

@@ -10,7 +10,7 @@ Recuperamos a quien llamó en mitad de una sesión, a quien preguntó por el bon
 
 Para centros de fisioterapia, osteopatía y readaptación. Lo montamos nosotros y funciona solo, a cualquier hora: tu equipo solo ve cómo entran citas en la agenda.
 
-[Solicita tu presupuesto gratis](https://calendly.com/martin-growthapex/30min)[Escríbenos por WhatsApp](https://wa.me/34697313966)
+[Solicita tu presupuesto gratis](https://cal.com/growthapex/llamada-growthapex)[Escríbenos por WhatsApp](https://wa.me/34697313966)
 
 **El primer mes es gratis.** Sin permanencia.
 
@@ -59,7 +59,7 @@ Ponemos el riesgo de nuestro lado. Si el sistema no recupera pacientes, no tiene
 
   Si no te convence, lo dejas. Así de simple.
 
-[Solicita tu presupuesto gratis](https://calendly.com/martin-growthapex/30min)
+[Solicita tu presupuesto gratis](https://cal.com/growthapex/llamada-growthapex)
 
 Por sector: [Clínicas dentales](clinicas-dentales.html) · [Clínicas estéticas](clinicas-esteticas.html) · [Fisioterapia](clinicas-fisioterapia.html) · [Veterinarias](veterinarias.html) · [Fontaneros y electricistas](fontaneros-electricistas.html) · [Talleres](talleres.html) · [Reformas](reformas.html) · [Abogados y gestorías](abogados.html) · [Inmobiliarias](inmobiliarias.html) · [Cualquier negocio](recupera-clientes.html)
 
@@ -74,4 +74,4 @@ Por sector: [Clínicas dentales](clinicas-dentales.html) · [Clínicas estética
 
 En 20 minutos te mostraremos cómo nuestros sistemas probados pueden ahorrarte tiempo y dinero y mejorar tus resultados.
 
-[Reservar llamada](https://calendly.com/martin-growthapex/30min)[Escríbenos por WhatsApp](https://wa.me/34697313966)
+[Reservar llamada](https://cal.com/growthapex/llamada-growthapex)[Escríbenos por WhatsApp](https://wa.me/34697313966)

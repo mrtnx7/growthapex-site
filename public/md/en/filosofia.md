@@ -27,4 +27,4 @@ Few rules. *We keep every one.*
 
 In 20 minutes we'll show you how our proven systems can save you time and money and improve your results.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)[Message us on WhatsApp](https://wa.me/34697313966)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)[Message us on WhatsApp](https://wa.me/34697313966)

@@ -36,7 +36,7 @@ Mientras dure la relación o hasta que nos pidas suprimirlos y, después, durant
 
 ## 5. Con quién los compartimos
 
-No vendemos tus datos. Para funcionar usamos proveedores que los tratan por cuenta nuestra: reserva de llamadas (Calendly), mensajería (WhatsApp, de Meta), envío de formularios por correo (FormSubmit), animación 3D de la web (Spline), asistente de chat y voz de la web (ElevenLabs), correo electrónico y alojamiento web (Cloudflare). Algunos están en Estados Unidos; en esos casos la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo aprobadas por la Comisión Europea.
+No vendemos tus datos. Para funcionar usamos proveedores que los tratan por cuenta nuestra: reserva de llamadas (Cal.com), mensajería (WhatsApp, de Meta), envío de formularios por correo (FormSubmit), animación 3D de la web (Spline), asistente de chat y voz de la web (ElevenLabs), correo electrónico y alojamiento web (Cloudflare). Algunos están en Estados Unidos; en esos casos la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo aprobadas por la Comisión Europea.
 
 ## 6. Datos de los clientes de nuestros clientes
 

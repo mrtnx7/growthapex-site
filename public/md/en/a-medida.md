@@ -10,7 +10,7 @@ If it can be done with AI, *we can do it.*
 
 Although we focus on digital growth infrastructure, our experience goes much further. We're ready to take on any challenge in your business, from creating a course or a programme to building custom software. We keep up with a world of AI that changes every week, and we're ready for the next challenge.
 
-[Get your free quote](https://calendly.com/martin-growthapex/30min)[Back to home](index.html)
+[Get your free quote](https://cal.com/growthapex/llamada-growthapex)[Back to home](index.html)
 
 ## What we do
 
@@ -60,7 +60,7 @@ We hand it over working and your team runs it in-house.
 
 Every company needs something different, and one price for all doesn't work. The price depends on how complex the build is.
 
-[Get your free quote](https://calendly.com/martin-growthapex/30min)
+[Get your free quote](https://cal.com/growthapex/llamada-growthapex)
 
 [**How we work**Our philosophy: who we work with and why.](filosofia.html)
 
@@ -68,4 +68,4 @@ Every company needs something different, and one price for all doesn't work. The
 
 In 20 minutes we'll show you how our proven systems can save you time and money and improve your results.
 
-[Book a call](https://calendly.com/martin-growthapex/30min)[Message us on WhatsApp](https://wa.me/34697313966)
+[Book a call](https://cal.com/growthapex/llamada-growthapex)[Message us on WhatsApp](https://wa.me/34697313966)

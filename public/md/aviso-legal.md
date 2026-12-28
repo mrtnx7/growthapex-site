@@ -39,7 +39,7 @@ Cuidamos que la información de la web sea correcta y esté actualizada, pero no
 
 ## 6. Enlaces a otros sitios
 
-La web contiene enlaces a servicios de terceros, como Calendly para reservar llamadas, WhatsApp o nuestras redes sociales. No controlamos esos sitios ni respondemos de sus contenidos o de sus políticas de privacidad.
+La web contiene enlaces a servicios de terceros, como Cal.com para reservar llamadas, WhatsApp o nuestras redes sociales. No controlamos esos sitios ni respondemos de sus contenidos o de sus políticas de privacidad.
 
 ## 7. Ley aplicable
 
