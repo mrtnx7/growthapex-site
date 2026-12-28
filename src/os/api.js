@@ -413,6 +413,7 @@ async function close(env, user, body) {
   const multi = body.pages === 'multi';
   const plan = { monthly: 'Monthly', '6': '6 months', '12': '12 months' }[body.plan] || 'Monthly';
   const sameDay = plan === 'Monthly' && body.sameDay === true;
+  const upgradeGift = plan === '12 months' && !multi && body.upgradeGift === true;
   const fee = Number(body.monthlyFee) || 69;
   const d = {
     owner: clean(body.ownerName, 120), legal: clean(body.legalName, 200), tax: clean(body.taxId, 40),
@@ -427,7 +428,7 @@ async function close(env, user, body) {
     `Negocio: ${lead.company}${lead.location ? ' (' + lead.location + ')' : ''}`,
     `Quién decide: ${d.owner || lead.owner || '—'}`,
     ...fields.map(([k, v]) => `${k}: ${v || 'FALTA'}`),
-    `Contratado: ${multi ? 'varias páginas' : 'una página'}, alta ${price} € + IVA (todo al firmar)`,
+    `Contratado: ${multi ? 'varias páginas' : upgradeGift ? 'varias páginas DE REGALO (plan de 12 meses)' : 'una página'}, alta ${price} € + IVA (todo al firmar)`,
     `Cuota: ${fee} € + IVA, plan ${planText}${sameDay ? ', primer mes de regalo (firmó el mismo día)' : ''}`,
     d.changes ? `Cambios pedidos: ${d.changes}` : '',
     lead.demo ? `Demo: ${lead.demo}` : '',
@@ -443,7 +444,7 @@ async function close(env, user, body) {
     'Monthly Fee': put.num(fee),
     'Next Follow-Up': put.date(inMinutes(120)),
     'Next Action': put.text('Confirmar firma y pago (comprobar con Martin que ha entrado) y hacer la llamada de ajustes'),
-    'Notes': withNote(lead.notes, noteLine(user, `¡SÍ! ${multi ? 'Varias páginas' : 'Una página'} ${price} € + ${fee} €/mes (${planText})${d.changes ? ' · cambios: ' + d.changes : ''}`)),
+    'Notes': withNote(lead.notes, noteLine(user, `¡SÍ! ${multi ? 'Varias páginas' : upgradeGift ? 'Varias páginas (regalo 12 meses)' : 'Una página'} ${price} € + ${fee} €/mes (${planText})${d.changes ? ' · cambios: ' + d.changes : ''}`)),
     'Calls': put.num((lead.calls || 0) + 1),
   };
   if (d.owner) props['Decision Maker'] = put.text(d.owner);
@@ -455,7 +456,7 @@ async function close(env, user, body) {
   const alta = {
     razon_social: d.legal, nombre_comercial: lead.company, nif: d.tax, direccion_fiscal: d.address,
     contacto: d.owner || lead.owner || '', telefono: d.contact, email: d.invoiceEmail, dominio: d.domain,
-    paginas: multi ? 'varias' : 'una', precio_alta: price, cuota: fee,
+    paginas: multi || upgradeGift ? 'varias' : 'una', mejora_regalo: upgradeGift, precio_alta: price, cuota: fee,
     plan: { Monthly: 'mensual', '6 months': '6', '12 months': '12' }[plan], mes_regalo: sameDay,
     pais: lead.country || 'Spain', comercial: user.name, fecha: now.date,
   };

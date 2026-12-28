@@ -488,6 +488,7 @@ function openClose(lead) {
     <div class="label">Cuota (69 ${cur}/mes)</div>
     <div class="seg" id="plan"><button type="button" data-v="monthly" class="on">Mensual</button><button type="button" data-v="6">6 meses</button><button type="button" data-v="12">12 meses</button></div>
     <div class="sub" id="planNote">Ofrece primero la mensual. Si quieren pagar por adelantado: 6 meses (414 € + IVA) y disfrutan 7, o 12 meses (828 € + IVA) y disfrutan 15. Nunca es un descuento: son meses de regalo.</div>
+    <label class="check" id="upBox" hidden><input type="checkbox" id="upGift" checked><span>Regalo del plan de 12 meses: la web de varias páginas al precio de la de una<br><span class="small muted">Solo si dijeron que no a la versión completa (paso 9b). Si ya la pagan, no aplica.</span></span></label>
     <label class="check" id="giftBox"><input type="checkbox" id="gift" checked><span>Firma hoy: el primer mes es un regalo<br><span class="small muted">Solo plan mensual y solo hoy. Nunca lo llames descuento.</span></span></label>
     <div class="label">Datos para la factura</div>
     <div class="field"><label>Nombre completo de quien decide</label><input id="owner" value="${esc(lead.owner)}"></div>
@@ -505,13 +506,14 @@ function openClose(lead) {
   const onSeg = (id, b) => {
     if (id === 'pages') $('#price').value = b.dataset.p;
     if (id === 'plan') { const m = b.dataset.v === 'monthly'; $('#giftBox').hidden = !m; if (!m) $('#gift').checked = false; }
+    $('#upBox').hidden = !($('#plan .on').dataset.v === '12' && $('#pages .on').dataset.v === 'one');
   };
   segs('pages'); segs('plan');
   $('#cancel').onclick = closeSheet;
   $('#save').onclick = async () => {
     if (S.busy) return;
     const body = {
-      id: lead.id, price: Number(fv('price')), pages: $('#pages .on').dataset.v, plan: $('#plan .on').dataset.v, sameDay: fc('gift'), monthlyFee: 69,
+      id: lead.id, price: Number(fv('price')), pages: $('#pages .on').dataset.v, plan: $('#plan .on').dataset.v, sameDay: fc('gift'), upgradeGift: !$('#upBox').hidden && fc('upGift'), monthlyFee: 69,
       ownerName: fv('owner'), legalName: fv('legal'), taxId: fv('tax'), address: fv('address'), invoiceEmail: fv('invEmail'), contactPhone: fv('contact'),
       domain: fv('domain'), changes: fv('changes'), emailOk: fc('emailOk'),
     };
@@ -526,7 +528,7 @@ function openClose(lead) {
 }
 
 function afterClose(l, b, missing, cur, isEs) {
-  const scope = b.pages === 'multi' ? 'web de varias páginas' : 'web de una página';
+  const scope = b.pages === 'multi' ? 'web de varias páginas' : (b.upgradeGift ? 'web de varias páginas (de regalo por el plan de 12 meses)' : 'web de una página');
   const iva = isEs ? ' + IVA' : '';
   const planTxt = b.plan === 'monthly' ? `69 ${cur}${iva} al mes con todo incluido (hasta 5 cambios al mes), sin permanencia${b.sameDay ? ' (el primer mes, de regalo por decidirlo hoy)' : ''}` : (b.plan === '12' ? `12 meses de cuota por adelantado (${69 * 12} ${cur}${iva}) y disfrutáis 15` : `6 meses de cuota por adelantado (${69 * 6} ${cur}${iva}) y disfrutáis 7`);
   const msg = `Genial, ${firstName(b.ownerName) || '[nombre]'}. Resumen: ${scope} para ${l.company}, ${b.price} ${cur}${iva} de alta en un solo pago y ${planTxt}. Os mandamos el acuerdo para firmar. En cuanto esté firmado y entre el pago, hacemos una llamada corta para dejarla a vuestro gusto y la publicamos ese mismo día.\n\nPago: ${b.price} ${cur}${iva}${isEs ? ` (${(b.price * 1.21).toFixed(2).replace('.', ',')} € con IVA)` : ''}\nTitular: Global Sport Brands, S.L. (GrowthApex)\nIBAN: ES78 0049 6761 5422 1008 3317\nConcepto: ${l.company} Web — Alta\n\nEquipo GrowthApex`;
